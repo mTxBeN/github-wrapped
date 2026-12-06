@@ -1,35 +1,35 @@
 # GitHub Wrapped · Commit Season
 
-Un tableau de bord personnel pour explorer une année d’activité GitHub. Il affiche les contributions, les séries de jours actifs, les commits, les lignes ajoutées et supprimées, les dépôts les plus actifs et les langues utilisées.
+A personal dashboard for exploring a year of GitHub activity. See your contributions, streaks, commits, lines added and removed, most active repositories, and top languages.
 
-## Essayer la démo
+## Try the demo
 
-Télécharge [commit-season.html](commit-season.html) et ouvre le fichier dans ton navigateur. Le bouton **Classic / Workbench** change le style. Le calendrier peut afficher les contributions, les commits, les lignes modifiées ou les couleurs de chaque dépôt.
+Download [commit-season.html](commit-season.html) and open it in your browser. Use **Classic / Workbench** to switch layouts. The activity calendar can show contributions, commits, lines changed, or a color for each repository.
 
-Le fichier HTML fonctionne seul et contient aussi le script Python, accessible sous **Sync guide → Download sync script**.
+The HTML file works on its own and includes the Python script under **Sync guide → Download sync script**.
 
-## Importer ses propres données
+## Import your own data
 
-Il faut Python 3 et le CLI officiel GitHub (`gh`). Depuis le dossier contenant le script, lance les commandes suivantes. La première est nécessaire si le CLI n’est pas encore connecté.
+You'll need Python 3 and the official GitHub CLI (`gh`). If you haven't signed in to GitHub through the CLI yet, run the first command. Run the sync command from the folder where you saved the script.
 
 ```sh
 gh auth login --hostname github.com
 python3 sync-github.py
 ```
 
-Dans le tableau de bord, clique sur **Import JSON** et choisis `commit-season.json`.
+In the dashboard, choose **Import JSON** and select `commit-season.json`.
 
-Pour inclure des années antérieures et les branches encore présentes sur GitHub, utilise par exemple cette commande.
+To include earlier years and all branches still on GitHub, run a command like this.
 
 ```sh
 python3 sync-github.py --from-year 2024 --all-branches
 ```
 
-## Données et confidentialité
+## Data and privacy
 
-- Le script interroge GitHub avec les droits de ta session CLI, y compris les dépôts privés accessibles. Il écrit le résultat dans un fichier JSON local.
-- Le calendrier des contributions suit les règles de GitHub. Les statistiques par dépôt utilisent les commits attribués à ton compte sur les branches sélectionnées. Avec toutes les branches, un même commit est compté une seule fois par dépôt.
-- Le tableau de bord lit le JSON hors ligne. **Export PNG** crée un résumé sans ton pseudo ni les noms de tes dépôts.
-- Tu peux partager le HTML seul. Garde ton JSON à part, car il contient les noms et l’activité de tes dépôts privés.
+- The script uses your GitHub CLI session to read repositories it can access, including private ones. It saves the results to a local JSON file.
+- The contribution calendar follows GitHub's rules. Repository statistics use commits attributed to your account on the selected branches. In all-branches mode, each commit is counted once per repository.
+- The dashboard reads the JSON offline. **Export PNG** creates a summary that omits your username and repository names.
+- You can share the HTML on its own. Keep the JSON private because it contains repository names and activity.
 
-Si tu modifies `sync-github.py`, reporte aussi la modification dans le bloc `bundled-sync-script` du HTML. Ce bloc contient le script complet encodé en Base64.
+If you update `sync-github.py`, update the `bundled-sync-script` block in the HTML as well. That block contains the complete Python script encoded in Base64.
