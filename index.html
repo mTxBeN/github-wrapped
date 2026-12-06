@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Commit Season · Private GitHub activity</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23204b3a%22%2F%3E%3Cpath%20d%3D%22M9%2010v12m13-12v3a5%205%200%200%201-5%205H9%22%20stroke%3D%22%23dcf4d2%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cg%20fill%3D%22%23204b3a%22%20stroke%3D%22%23dcf4d2%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%228%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 :root {
   color-scheme: light;
@@ -40,6 +41,18 @@ main { padding-block: 34px 46px; }
 .hero::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .8; background: radial-gradient(ellipse at 93% 65%, #467653 0, transparent 53%); }
 .hero-art { position: absolute; z-index: -1; top: -34%; right: 3%; height: 181%; aspect-ratio: 1; background: repeating-radial-gradient(circle at center, transparent 0 15px, #b5d6a64f 16px, transparent 17px 25px); mask-image: linear-gradient(110deg, transparent 1%, #000 65%); opacity: .75; pointer-events: none; }
 .source { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 680; color: #def1dc; background: #122f25; border: 1px solid #7ba38675; border-radius: 20px; padding: 4px 10px; overflow-wrap: anywhere; }
+
+.hero-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:17px; }
+.hero-actions .play { background:#e4f2dc; color:#204332; border-color:#e4f2dc; }
+.hero-actions .play:hover { background:#fff; }
+.hero-actions .hero-import { background:#16392d; color:#f4fbef; border-color:#8aab90; }
+.workbench .hero-actions .play { background:#e6dfff; color:#2d265d; border-color:#e6dfff; }
+.workbench .hero-actions .hero-import { background:#292751; color:#f8f6ff; border-color:#a6a4cf; }
+.import-card { padding:15px; border:1px solid var(--line); background:var(--bg); border-radius:var(--radius); }
+.import-next { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:4px 1px; }
+.import-next strong, .import-card strong { font-size:14px; }
+.import-next p, .import-card p { margin:4px 0 10px; }
+.import-next .button { flex:none; }
 .source::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: #a8d89c; }
 h1 { margin: 14px 0 4px; font-size: clamp(35px, 5.3vw, 64px); line-height: 1.03; letter-spacing: -.065em; font-weight: 740; text-wrap: balance; }
 .hero p { margin: 10px 0 0; color: #d3e8d6; }
@@ -193,6 +206,154 @@ body.workbench { --bg:#f4f4f8; --paper:#fdfdff; --ink:#1d233c; --muted:#555c77; 
   .figure-controls { flex-wrap:wrap; }
   nav { flex-wrap:wrap; padding-block:8px; gap:6px; }
 }
+#wrapped {
+  --story-base:#142b29;
+  --story-ink:#f6fff1;
+  --story-muted:#d8e6d6;
+  --story-accent:#d1f198;
+  --story-glow:#578757;
+  --story-grid:#d1f19835;
+  position:fixed;
+  box-sizing:border-box;
+  width:min(760px, calc(100% - 24px));
+  height:min(660px, calc(100dvh - 24px));
+  color:var(--story-ink);
+  padding:0;
+  overflow:auto;
+  border:1px solid #ffffff3d;
+  border-radius:24px;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 86% 20%, var(--story-glow) 0%, transparent 52%),
+    var(--story-base);
+}
+#wrapped[open] { display:grid; grid-template-rows:auto minmax(min-content,1fr) auto; }
+#wrapped::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  opacity:.44;
+  pointer-events:none;
+  background:repeating-radial-gradient(circle at 100% 0, transparent 0 26px, var(--story-grid) 27px 28px);
+  mask-image:linear-gradient(120deg, transparent 38%, #000);
+}
+#wrapped::backdrop { background:#0b1413df; }
+.workbench #wrapped { border-radius:3px; }
+.workbench #wrapped::before {
+  background-size:28px 28px;
+  background-image:linear-gradient(90deg,var(--story-grid) 1px,transparent 1px),linear-gradient(var(--story-grid) 1px,transparent 1px);
+}
+#wrapped[data-scene="activity"] { --story-base:#23234a; --story-glow:#4f4691; --story-accent:#dfd3ff; --story-grid:#c3a9ff50; --story-muted:#e6def7; }
+#wrapped[data-scene="streak"] { --story-base:#302821; --story-glow:#775044; --story-accent:#ffd9ac; --story-grid:#ffd1a73f; --story-muted:#ffede2; }
+#wrapped[data-scene="lines"] { --story-base:#173339; --story-glow:#37696c; --story-accent:#a8f0da; --story-grid:#a8f0da47; --story-muted:#dcf4f1; }
+#wrapped[data-scene="month"] { --story-base:#28244a; --story-glow:#435a87; --story-accent:#c9e4ff; --story-grid:#b1cef849; --story-muted:#e0e9fb; }
+#wrapped[data-scene="languages"] { --story-base:#1e3037; --story-glow:#565d75; --story-accent:#ece1ff; --story-grid:#d5c1f23a; --story-muted:#e7e5f7; }
+#wrapped[data-scene="repos"] { --story-base:#362535; --story-glow:#784565; --story-accent:#ffcee2; --story-grid:#ffd4e344; --story-muted:#ffe9f4; }
+.wrapped-chrome, .wrapped-footer { padding:17px clamp(17px,5vw,36px); }
+.wrapped-progress { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px; }
+.wrapped-progress span { height:4px; background:#ffffff3d; border-radius:8px; }
+.wrapped-progress .complete { background:var(--story-accent); }
+.wrapped-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; font-size:13px; font-weight:650; }
+#wrapped-source { margin-left:auto; color:var(--story-muted); }
+.wrapped-close { display:grid; flex:none; place-items:center; width:34px; height:34px; padding:0; border:1px solid #ffffff65; border-radius:50%; background:#151b2244; color:inherit; font-size:24px; }
+.wrapped-slide { align-self:center; padding:9px clamp(25px,8vw,68px) 25px; outline:none; }
+.wrapped-slide.reveal > * { animation:wrapped-in .52s cubic-bezier(.2,.72,.3,1) both; }
+.wrapped-slide.reveal > :nth-child(2) { animation-delay:.04s; }
+.wrapped-slide.reveal > :nth-child(3) { animation-delay:.10s; }
+.wrapped-slide.reveal > :nth-child(4) { animation-delay:.15s; }
+.wrapped-slide.reveal > :nth-child(5) { animation-delay:.20s; }
+@keyframes wrapped-in { from { opacity:0; transform:translateY(17px) scale(.985); } to { opacity:1; transform:none; } }
+.wrapped-label { margin:0 0 9px; color:var(--story-muted); font:650 12px/1.3 ui-monospace,Menlo,monospace; text-transform:uppercase; letter-spacing:.12em; }
+#wrapped-title { margin:0; font-size:clamp(28px,6.6vw,65px); line-height:1.04; letter-spacing:-.055em; text-wrap:balance; overflow-wrap:anywhere; }
+.wrapped-value { margin:7px 0 3px; color:var(--story-accent); font-size:clamp(35px,8vw,83px); line-height:1.04; font-weight:760; letter-spacing:-.065em; overflow-wrap:anywhere; }
+.wrapped-description { margin:9px 0 0; color:var(--story-muted); font-size:clamp(14px,2.4vw,16px); overflow-wrap:anywhere; }
+.wrapped-scope { min-width:0; margin:17px 0 0; padding:8px 11px 9px; border:1px solid #ffffff50; border-radius:8px; }
+.wrapped-scope legend { padding:0 6px; font-size:12px; font-weight:690; color:var(--story-ink); }
+.wrapped-scope > div { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; }
+.wrapped-scope label { display:grid; min-width:0; gap:3px; font-size:12px; color:var(--story-muted); }
+.wrapped-scope select { min-width:0; width:100%; min-height:34px; padding:4px 7px; color:var(--story-ink); color-scheme:dark; background:#141b22; border:1px solid #ffffff62; border-radius:5px; font-size:13px; }
+.wrapped-scope p { margin:6px 0 0; max-width:56ch; color:var(--story-muted); font-size:11px; }
+.workbench .wrapped-scope, .workbench .wrapped-scope select { border-radius:2px; }
+#wrapped select:focus-visible { outline-color:var(--story-accent); }
+.wrapped-visual:not(:empty) { margin-top:21px; }
+.wrapped-row { display:flex; gap:7px; flex-wrap:wrap; }
+.wrapped-chip { display:inline-flex; gap:5px; align-items:center; min-height:29px; padding:4px 8px; font-size:12px; font-weight:650; border:1px solid #ffffff46; border-radius:6px; background:#17172445; color:var(--story-ink); }
+.wrapped-chart { display:grid; grid-template-columns:repeat(var(--story-bars), minmax(0,1fr)); gap:5px; height:75px; align-items:end; }
+.wrapped-chart span { height:var(--bar-height); min-height:2px; background:var(--story-accent); border-radius:3px 3px 0 0; transform-origin:bottom; }
+.reveal .wrapped-chart span { animation:wrapped-grow .62s cubic-bezier(.2,.72,.3,1) both; animation-delay:var(--bar-delay); }
+@keyframes wrapped-grow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+.wrapped-chart-labels { display:flex; justify-content:space-between; margin-top:3px; font-size:11px; color:var(--story-muted); }
+.wrapped-balance { display:flex; overflow:hidden; min-height:12px; border-radius:3px; margin-bottom:10px; background:#ffffff2d; }
+.wrapped-balance span:first-child { background:#a8f0da; }
+.wrapped-balance span:last-child { background:#ffb79f; }
+.wrapped-rank { display:grid; gap:7px; padding:0; margin:0; list-style:none; font-size:13px; }
+.wrapped-rank li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; padding:6px 8px; background:#17172459; border:1px solid #ffffff30; border-radius:5px; overflow-wrap:anywhere; }
+.wrapped-footer { display:grid; grid-template-columns:minmax(65px, 1fr) auto minmax(65px, 1fr); align-items:center; border-top:1px solid #ffffff38; }
+.wrapped-footer > :first-child { justify-self:start; }
+.wrapped-footer > :last-child { justify-self:end; }
+#wrapped-step { font-size:12px; color:var(--story-muted); font-variant-numeric:tabular-nums; }
+#wrapped .wrapped-back { color:var(--story-ink); background:#17172445; border-color:#ffffff60; }
+#wrapped .wrapped-back:disabled { opacity:.5; }
+#wrapped .wrapped-next { color:#1e2120; background:var(--story-accent); border-color:var(--story-accent); }
+#wrapped button:focus-visible { outline-color:var(--story-accent); }
+@media (max-width:510px) {
+  #wrapped { border-radius:14px; }
+  .wrapped-chart { height:50px; }
+  .wrapped-scope > div { grid-template-columns:minmax(0,1fr); }
+  .import-next { flex-wrap:wrap; gap:2px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #wrapped .reveal > *, #wrapped .reveal .wrapped-chart span { animation:none; }
+}
+
+#wrapped {
+  width:min(550px, calc(100% - 32px));
+  height:min(810px, calc(100dvh - 28px));
+  --story-glow:#4f795b;
+  background:
+    linear-gradient(108deg,var(--story-base) 2%,transparent 77%),
+    radial-gradient(ellipse at 86% 20%, var(--story-glow) 0%, transparent 64%),
+    var(--story-base);
+}
+.wrapped-chrome, .wrapped-footer { padding-inline:clamp(17px,4.4vw,33px); }
+.wrapped-top { gap:10px; }
+.wrapped-slide { position:relative; container-type:inline-size; padding:15px clamp(24px,6.8vw,42px) 25px; }
+#wrapped-title { max-width:15ch; font-size:clamp(31px,6.2vw,65px); }
+.wrapped-value { font-size:clamp(40px,9vw,104px); font-variant-numeric:tabular-nums; }
+.wrapped-value[data-counter] { font-size:min(clamp(40px,9vw,104px), calc(145cqw / var(--counter-length))); white-space:nowrap; }
+.wrapped-counter-unit { margin-inline-start:.26em; font-size:.45em; letter-spacing:-.03em; }
+#wrapped .wrapped-rank li { color:var(--story-ink); }
+.wrapped-language-total { margin-bottom:9px; }
+.wrapped-description { max-width:62ch; }
+.wrapped-chart { max-width:680px; height:97px; }
+.wrapped-chart-labels { max-width:680px; }
+.wrapped-rank { max-width:650px; }
+.wrapped-scope { max-width:570px; }
+.wrapped-autoplay { flex:none; padding:4px 8px; border:1px solid #ffffff50; background:#17172445; color:inherit; border-radius:5px; font-size:11px; }
+.wrapped-pagination { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 9px; text-align:center; }
+#wrapped-chapter { color:var(--story-ink); font-size:12px; font-weight:680; }
+.wrapped-tiles { display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px; max-width:690px; }
+.wrapped-tiles span { width:100%; aspect-ratio:1.13; border-radius:2px; background:var(--story-accent); opacity:var(--tile-strength); }
+.wrapped-tiles span.padding-day { opacity:0; }
+.wrapped-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-width:690px; margin-bottom:13px; }
+.wrapped-summary div { padding:9px 10px; border-radius:7px; background:#17212552; border:1px solid #ffffff45; }
+.wrapped-summary strong { display:block; font-size:clamp(19px,4.5vw,32px); color:var(--story-accent); overflow-wrap:anywhere; letter-spacing:-.04em; }
+.wrapped-summary small { display:block; font-size:11px; color:var(--story-muted); }
+.story-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+#wrapped[data-scene="rhythm"], #wrapped[data-scene="hours"] { --story-base:#282635; --story-glow:#755a48; --story-accent:#ffdea6; --story-grid:#ffdea655; --story-muted:#fff0d9; }
+#wrapped[data-scene="days"], #wrapped[data-scene="commits"] { --story-base:#152a42; --story-glow:#466b96; --story-accent:#aecfff; --story-grid:#aecfff48; --story-muted:#e4ecfc; }
+#wrapped[data-scene="projects"] { --story-base:#332640; --story-glow:#685684; --story-accent:#e8cfff; --story-grid:#e8cfff42; --story-muted:#f1e7fc; }
+@media (max-width:510px) {
+  #wrapped { width:calc(100% - 12px); height:calc(100dvh - 12px); }
+  .wrapped-top { flex-wrap:wrap; }
+  .wrapped-top > :first-child { flex:1; }
+  .wrapped-autoplay { order:1; margin-left:auto; }
+  .wrapped-tiles { gap:1px; }
+  .wrapped-chart { height:59px; }
+  .wrapped-footer { padding-block:12px; }
+}
+
 </style>
 </head>
 <body>
@@ -208,17 +369,23 @@ body.workbench { --bg:#f4f4f8; --paper:#fdfdff; --ink:#1d233c; --muted:#555c77; 
     </div>
     <button class="button" type="button" id="export" title="Export year summary as PNG">Export PNG</button>
     <button class="button" type="button" id="setup">Sync guide</button>
-    <button class="button primary" type="button" id="import">Import JSON</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button class="button primary" type="button" id="import">Import your data</button>
   </div>
 </nav></header>
 <main class="wrap">
   <section class="hero" aria-labelledby="title">
     <div class="hero-art" aria-hidden="true"></div>
-    <div><span class="source" id="source"></span><h1 id="title">Your year in code</h1><p id="subtitle"></p></div>
+    <div class="hero-copy">
+      <span class="source" id="source"></span>
+      <h1 id="title">Your year in code</h1>
+      <p id="subtitle"></p>
+      <div class="hero-actions">
+        <button class="button play" type="button" id="play-wrapped">Play Wrapped <span aria-hidden="true">▸</span></button>
+        <button class="button hero-import" type="button" id="hero-import">Import your data</button>
+      </div>
+    </div>
     <label class="year-picker"><select id="year" aria-label="Activity year"></select></label>
   </section>
-  <div id="import-error" class="notice" role="alert" hidden></div>
   <div id="warning" class="notice" hidden></div>
   <div class="scope" aria-label="Commit filters">
     <label>Repository<select id="repo-filter"></select></label>
@@ -288,6 +455,52 @@ body.workbench { --bg:#f4f4f8; --paper:#fdfdff; --ink:#1d233c; --muted:#555c77; 
     </details>
   </footer>
 </main>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <div class="heading"><h2 id="import-title">Import your GitHub data</h2><button class="button" type="button" id="close-import" aria-label="Close import dialog">Close</button></div>
+  <div class="import-card">
+    <strong>Already have a snapshot?</strong>
+    <p>Choose the <code>commit-season.json</code> file made by the sync script. The dashboard reads it in this browser.</p>
+    <button class="button primary" type="button" id="choose-snapshot">Choose JSON file</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <div id="import-error" class="notice" role="alert" hidden></div>
+  </div>
+  <div class="import-next">
+    <div><strong>Need a snapshot?</strong><p>Download the script and run it with the GitHub CLI.</p></div>
+    <button class="button" type="button" id="import-guide">Open sync guide</button>
+  </div>
+</dialog>
+<dialog id="wrapped" aria-labelledby="wrapped-title">
+  <div class="wrapped-chrome">
+    <div class="wrapped-progress" id="wrapped-progress" role="progressbar" aria-label="Recap progress" aria-valuemin="1"></div>
+    <div class="wrapped-top">
+      <span>Commit Season <span aria-hidden="true">/</span> <span id="wrapped-year"></span></span>
+      <span id="wrapped-source"></span>
+      <button class="wrapped-autoplay" id="wrapped-autoplay" type="button" hidden>Play automatically</button>
+      <button class="wrapped-close" type="button" id="close-wrapped" aria-label="Close Wrapped">×</button>
+    </div>
+  </div>
+  <div class="wrapped-slide" id="wrapped-slide" tabindex="-1">
+    <p class="wrapped-label" id="wrapped-label"></p>
+    <h2 id="wrapped-title"></h2>
+    <p class="wrapped-value" id="wrapped-value"></p>
+    <p class="wrapped-description" id="wrapped-description"></p>
+    <fieldset id="wrapped-scope" class="wrapped-scope" aria-describedby="wrapped-scope-note">
+      <legend>Recap filters</legend>
+      <div>
+        <label for="wrapped-repo">Repository<select id="wrapped-repo"></select></label>
+        <label for="wrapped-branch">Branches<select id="wrapped-branch"><option value="default">Default branch</option><option value="all">All branches</option></select></label>
+      </div>
+      <p id="wrapped-scope-note">These filters apply to commit stats. Contribution and streak totals cover the whole account.</p>
+      <p id="wrapped-branch-note" hidden>Run the sync with <code>--all-branches</code> to include other branches.</p>
+    </fieldset>
+    <div class="wrapped-visual" id="wrapped-visual"></div>
+  </div>
+  <div class="wrapped-footer">
+    <button class="button wrapped-back" type="button" id="wrapped-back">Back</button>
+    <div class="wrapped-pagination"><span id="wrapped-chapter"></span><span id="wrapped-step" aria-live="polite"></span></div>
+    <button class="button wrapped-next" type="button" id="wrapped-next">Next <span aria-hidden="true">→</span></button>
+  </div>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="heading"><h2 id="guide-title">Bring your own GitHub data</h2><button class="button" type="button" id="close-guide">Close</button></div>
   <p>Download the bundled script to create your own snapshot. This page reads the JSON from disk and makes zero network requests.</p>
@@ -302,7 +515,7 @@ body.workbench { --bg:#f4f4f8; --paper:#fdfdff; --ink:#1d233c; --muted:#555c77; 
     </li>
   </ol>
   <p>Add <code>--all-branches</code> when syncing to enable the branch switcher. A fresh snapshot also unlocks the hourly chart. With a lot of branches, the scan can take longer.</p>
-  <p>Choose <strong>Import JSON</strong> and select <code>commit-season.json</code>. Private repository names and activity are in that file. Keep it somewhere private. Share this HTML page by itself to share the explorer.</p>
+  <p>Choose <strong>Import your data</strong>, then <strong>Choose JSON file</strong> and select <code>commit-season.json</code>. Private repository names and activity are in that file. Keep it somewhere private. Share this HTML page by itself to share the explorer.</p>
   <p>Both dashboard layouts open the same snapshot. PNG exports omit account and repository names.</p>
   <button class="button" type="button" id="demo">Load demo data</button>
 </dialog>
@@ -916,14 +1129,19 @@ function scopeText() {
 }
 
 function showFilters() {
-  const selector = $("repo-filter");
   const names = view.candidateRepos.slice().sort((a, b) => a.localeCompare(b));
-  selector.replaceChildren(new Option("All repositories", ""), ...names.map(name => new Option(name, name)));
-  selector.value = state.repo;
-  const branch = $("branch-filter");
-  branch.options[1].disabled = !state.data.allBranches;
-  branch.value = state.branch;
+  for (const id of ["repo-filter", "wrapped-repo"]) {
+    const selector = $(id);
+    selector.replaceChildren(new Option("All repositories", ""), ...names.map(name => new Option(name, name)));
+    selector.value = state.repo;
+  }
+  for (const id of ["branch-filter", "wrapped-branch"]) {
+    const branch = $(id);
+    branch.options[1].disabled = !state.data.allBranches;
+    branch.value = state.branch;
+  }
   $("branch-note").textContent = state.data.allBranches ? "" : "Sync with --all-branches to enable both scopes.";
+  $("wrapped-branch-note").hidden = Boolean(state.data.allBranches);
 }
 
 function filterRepository(name) {
@@ -1181,7 +1399,8 @@ function exportPng() {
   }
   rect(0, 0, 1440, 1110, theme.bg);
   rect(45, 45, 1350, 218, theme.hero, 25);
-  text("COMMIT SEASON  /  " + (state.data.demo ? "DEMO" : "YEAR SUMMARY"), 85, 105, 23, "#e1eee0", 700);
+  const summaryKind = state.data.demo ? "DEMO" : "YEAR SUMMARY";
+  text("COMMIT SEASON  /  " + summaryKind, 85, 105, 23, "#e1eee0", 700);
   text("Your " + state.year + " in code", 81, 194, 80, "#fff", 770);
   text((state.branch === "all" ? "All synced branches" : "Default branch") +
     (state.repo ? " · One repository selected" : ""), 87, 237, 22, "#e1eee0", 540);
@@ -1260,6 +1479,487 @@ function showTheme(theme) {
   }
 }
 
+let wrappedIndex = 0;
+let wrappedScenes = [];
+
+function storyChips(...values) {
+  const row = element("div", "", "wrapped-row");
+  row.append(...values.map(value => element("span", value, "wrapped-chip")));
+  return row;
+}
+
+function storyChart(months) {
+  const frame = element("div");
+  const bars = element("div", "", "wrapped-chart");
+  bars.style.setProperty("--story-bars", months.length);
+  bars.setAttribute("role", "img");
+  bars.setAttribute("aria-label", months.map(({label, count}) => label + " " + format(count)).join(", "));
+  const peak = Math.max(1, ...months.map(month => month.count));
+  for (const [index, {label, count}] of months.entries()) {
+    const bar = element("span");
+    bar.title = label + " · " + format(count);
+    bar.style.setProperty("--bar-height", (100 * count / peak) + "%");
+    bar.style.setProperty("--bar-delay", (180 + index * 30) + "ms");
+    bars.append(bar);
+  }
+  const labels = element("div", "", "wrapped-chart-labels");
+  labels.append(element("span", months[0].label), element("span", months.at(-1).label));
+  frame.append(bars, labels);
+  return frame;
+}
+
+function storyBalance(added, removed) {
+  const visual = element("div");
+  if (added + removed) {
+    const bar = element("div", "", "wrapped-balance");
+    bar.setAttribute("aria-hidden", "true");
+    for (const count of [added, removed]) {
+      const section = element("span");
+      section.style.flexGrow = count;
+      bar.append(section);
+    }
+    visual.append(bar);
+  }
+  visual.append(storyChips("+" + format(added) + " added", "−" + format(removed) + " removed"));
+  return visual;
+}
+
+function storyRepositories(ranked) {
+  const list = element("ul", "", "wrapped-rank");
+  for (const repo of ranked.slice(0, 3)) {
+    const row = element("li");
+    row.append(swatchFor(repo.name), element("span", repo.name),
+      element("strong", format(repo.commits)));
+    list.append(row);
+  }
+  return list;
+}
+
+const percentDisplay = new Intl.NumberFormat("en-US", {style:"percent", maximumFractionDigits:1});
+const fullMonth = new Intl.DateTimeFormat("en-US", {month:"long", timeZone:"UTC"});
+
+function storyLanguages(ranked) {
+  const list = element("ul", "", "wrapped-rank");
+  const total = ranked.reduce((sum, [, bytes]) => sum + bytes, 0);
+  for (const [name, bytes] of ranked.slice(0, 3)) {
+    const row = element("li");
+    const swatch = element("span", "", "swatch");
+    swatch.setAttribute("aria-hidden", "true");
+    swatch.style.setProperty("--swatch", palettes[name] || "#b5b3e4");
+    row.append(swatch, element("span", name), element("strong", percentDisplay.format(bytes / total)));
+    list.append(row);
+  }
+  return list;
+}
+
+function exploreLines() {
+  $("wrapped").close();
+  $("calendar-mode").value = "lines";
+  showCalendar();
+  $("calendar-mode").focus({preventScroll: true});
+  $("calendar-heading").scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
+function recapActions() {
+  const row = element("div", "", "wrapped-row");
+  for (const [label, action] of [
+    ["Export recap PNG", exportRecapPng],
+    ["Explore lines", exploreLines],
+    ["Replay", () => showStory(0)],
+  ]) {
+    const button = element("button", label, "button wrapped-back");
+    button.type = "button";
+    button.addEventListener("click", action);
+    row.append(button);
+  }
+  return row;
+}
+
+function storyTiles(activity, from) {
+  const tiles = element("div", "", "wrapped-tiles");
+  tiles.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < weekday(asDate(from)); index++) {
+    tiles.append(element("span", "", "padding-day"));
+  }
+  const peak = Math.max(1, ...activity.map(day => day.count));
+  for (const {count} of activity) {
+    const tile = element("span");
+    tile.style.setProperty("--tile-strength", count ? .22 + .78 * Math.sqrt(count / peak) : .12);
+    tiles.append(tile);
+  }
+  return tiles;
+}
+
+function storySummary(cards) {
+  const figure = element("div");
+  const grid = element("div", "", "wrapped-summary");
+  for (const [label, count] of cards) {
+    const item = element("div");
+    item.append(element("strong", format(count)), element("small", label));
+    grid.append(item);
+  }
+  figure.append(grid, recapActions());
+  return figure;
+}
+
+function strongestHour() {
+  const hours = new Map();
+  for (const [stamp, [commits]] of view.hours) {
+    const date = asDate(stamp.slice(0, 10));
+    const hour = stamp.slice(11);
+    const label = fullWeekdays[weekday(date)] + " " + hour + ":00";
+    increment(hours, label, commits);
+  }
+  return [...hours].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+}
+
+function recapStats() {
+  const {contributions, active, longest, current, totals, repositories} = view;
+  const months = monthBuckets();
+  const peakDay = rankDays("contributions")[0];
+  const peakCommitDay = rankDays("commits")[0];
+  const ranked = [...repositories].sort((a, b) => b.commits - a.commits || a.name.localeCompare(b.name));
+  const languages = [...view.languages].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const languageBytes = languages.reduce((sum, [, bytes]) => sum + bytes, 0);
+  const peakMonth = months.reduce((best, month) => month.commits > best.commits ? month : best);
+  const peakMonthKey = monthKey(state.year, months.indexOf(peakMonth));
+  const peakHour = strongestHour();
+  const busiestDiff = [...repositories].sort((a, b) => b.lines - a.lines)[0];
+  const privateCount = repositories.filter(repo => repo.private).length;
+  const scope = scopeText();
+  const weekdayCounts = fullWeekdays.map(label => ({label, count: 0}));
+  let streakEnd;
+  let run = 0;
+  let streakLength = 0;
+  for (const {day, count} of view.activity) {
+    weekdayCounts[weekday(asDate(day))].count += count;
+    run = count ? run + 1 : 0;
+    if (run > streakLength) {
+      streakLength = run;
+      streakEnd = day;
+    }
+  }
+  const streakFrom = streakEnd && dayKey(new Date(+asDate(streakEnd) - (longest - 1) * MS_DAY));
+  const highestWeekday = [...weekdayCounts].sort((a, b) => b.count - a.count)[0];
+  const commitDays = view.dailyCommits.size;
+  const lines = valueOf(totals, "lines");
+  return {contributions, active, longest, current, totals, ranked, languages, languageBytes,
+    months, peakDay, peakCommitDay, peakMonth, peakMonthKey, peakHour, busiestDiff, privateCount,
+    scope, weekdayCounts, streakEnd, streakFrom, highestWeekday, commitDays, lines};
+}
+
+function buildScenes() {
+  const {contributions, active, longest, current, totals, ranked, languages, languageBytes,
+    months, peakDay, peakCommitDay, peakMonth, peakMonthKey, peakHour, busiestDiff, privateCount,
+    scope, weekdayCounts, streakEnd, streakFrom, highestWeekday, commitDays, lines} = recapStats();
+  return [
+    {
+      id: "cover", chapter: "Intro", label: "Year in review",
+      title: state.data.demo ? "Roll back the year." : "A year with @" + state.data.login + ".",
+      value: String(state.year),
+      description: state.data.demo ? "A sample year with fictional projects and activity."
+        : "A recap from your imported GitHub snapshot.",
+    },
+    {
+      id: "activity", chapter: "Activity", label: "Contributions", title: "The year in motion.",
+      count: contributions,
+      description: "All contributions GitHub showed on the profile calendar for " + state.year + ".",
+      visual: () => storyChart(months.map(({label, contributions}) => ({label, count: contributions}))),
+    },
+    {
+      id: "rhythm", chapter: "Activity", label: "Busiest weekday",
+      title: highestWeekday.count ? highestWeekday.label : "A quiet calendar.",
+      count: highestWeekday.count,
+      description: peakDay ? "Contributions on " + highestWeekday.label + "s. The single busiest date was " +
+        dayName.format(asDate(peakDay.day)) + " with " + contributionText(peakDay.count) + "."
+        : "GitHub recorded no contributions for this year.",
+      visual: () => storyChart(weekdayCounts),
+    },
+    {
+      id: "streak", chapter: "Activity", label: "Longest streak", title: "One day led to the next.",
+      value: format(longest) + (longest === 1 ? " day" : " days"),
+      description: streakFrom
+        ? dayName.format(asDate(streakFrom)) + " → " + dayName.format(asDate(streakEnd)) + " · consecutive contribution days"
+        : "GitHub recorded no contribution streak for this year.",
+      visual: () => storyChips("Current streak · " + current + (current === 1 ? " day" : " days")),
+    },
+    {
+      id: "days", chapter: "Activity", label: "Active days",
+      title: "Small squares, real work.",
+      count: active,
+      description: percentDisplay.format(active / view.activity.length) + " of the days in the selected year had GitHub profile activity.",
+      visual: () => storyTiles(view.activity, view.start),
+    },
+    {
+      id: "commits", chapter: "Code", label: "Commits", title: "Changes made it to Git.",
+      count: totals.commits,
+      description: "Commits across " + format(commitDays) + (commitDays === 1 ? " day" : " different days") + " · " + scope,
+      visual: () => peakCommitDay
+        ? storyChips("Busiest commit date · " + dayName.format(asDate(peakCommitDay.day)), metricValue(peakCommitDay.count, "commits"))
+        : storyChips("No matching commits"),
+    },
+    {
+      id: "lines", chapter: "Code", label: "Lines changed", title: "Every line adds up.",
+      count: lines,
+      description: scope,
+      visual: () => storyBalance(totals.added, totals.removed),
+    },
+    {
+      id: "month", chapter: "Code", label: "Most active month by commits",
+      title: peakMonth.commits ? fullMonth.format(asDate(peakMonthKey + "-01")) : "Your month-by-month activity.",
+      value: metricValue(peakMonth.commits, "commits"),
+      description: peakMonth.commits ? metricValue(valueOf(peakMonth, "lines"), "lines") + " in that month · " + scope
+        : "No matching commits in the selected year and filters.",
+      visual: () => storyChart(months.map(({label, commits}) => ({label, count: commits}))),
+    },
+    {
+      id: "hours", chapter: "Code", label: "Peak coding time",
+      title: peakHour ? peakHour[0] : "When you were coding.",
+      value: peakHour ? metricValue(peakHour[1], "commits") : "",
+      description: peakHour ? "Your most active weekday and hour from commit timestamps, shown in UTC."
+        : state.data.hourly ? "No hourly commit activity in the current selection." : "Run the current sync script to collect hourly commit activity.",
+    },
+    {
+      id: "repos", chapter: "Projects", label: "Most active repository",
+      title: ranked[0]?.name || "Your project activity.",
+      value: ranked.length ? metricValue(ranked[0].commits, "commits") : "",
+      description: ranked.length ? percentDisplay.format(ranked[0].commits / totals.commits) + " of the commits in this recap."
+        : "No matching commits in the selected year and filters.",
+      visual: () => storyRepositories(ranked),
+    },
+    {
+      id: "projects", chapter: "Projects", label: "Active repositories",
+      title: "Where the work went.",
+      count: ranked.length, unit: ranked.length === 1 ? "repo" : "repos",
+      description: busiestDiff?.lines ? busiestDiff.name + " had the most line changes with " +
+        metricValue(busiestDiff.lines, "lines") + "." : "Repositories with matching commits in the selected scope.",
+      visual: () => storyChips(format(ranked.length - privateCount) + " public", format(privateCount) + " private"),
+    },
+    {
+      id: "languages", chapter: "Projects", label: "Most used language", title: languages[0]?.[0] || "Your language breakdown.",
+      value: languageBytes ? percentDisplay.format(languages[0][1] / languageBytes) : "",
+      description: languageBytes ? "Share of code by byte count across the repositories in this recap, using GitHub’s current breakdown."
+        : "No language breakdown is available for this selection.",
+      visual: () => {
+        const panel = element("div");
+        if (languages.length) {
+          const total = format(languages.length) + (languages.length === 1 ? " language total" : " languages total");
+          const chip = element("p", total, "wrapped-chip wrapped-language-total");
+          panel.append(chip, storyLanguages(languages));
+        }
+        return panel;
+      },
+    },
+    {
+      id: "cover", chapter: "Summary", label: "Replay complete", title: "The year, wrapped.",
+      description: "Export a compact card of your highlights or explore line changes in the calendar.",
+      visual: () => storySummary([["Contributions", contributions], ["Active days", active], ["Commits", totals.commits], ["Lines changed", lines]]),
+    },
+  ];
+}
+
+function exportRecapPng() {
+  const {
+    contributions, active, longest, current, totals, ranked, privateCount, lines, months,
+    peakDay, peakCommitDay, peakMonth, peakMonthKey, peakHour, highestWeekday, languages, languageBytes,
+  } = recapStats();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1260;
+  const ctx = canvas.getContext("2d");
+  const workbench = document.body.classList.contains("workbench");
+  const theme = workbench
+    ? {bg:"#252443", card:"#303051", border:"#5a5a7b", accent:"#e4d7ff", text:"#f6f1ff", muted:"#d7d2ef"}
+    : {bg:"#142d2c", card:"#203d39", border:"#48665d", accent:"#c8eea3", text:"#f4ffed", muted:"#d1e5d6"};
+  function box(x, y, width, height, radius = 15) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, workbench ? 0 : radius);
+    ctx.fillStyle = theme.card;
+    ctx.fill();
+    ctx.strokeStyle = theme.border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  function text(value, x, y, size, color = theme.text, weight = 650, width = 952) {
+    ctx.fillStyle = color;
+    ctx.font = weight + " " + size + "px system-ui";
+    ctx.fillText(value, x, y, width);
+  }
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = theme.border;
+  ctx.lineWidth = 2;
+  for (let radius = 56; radius <= 252; radius += 29) {
+    ctx.beginPath();
+    ctx.arc(960, 56, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  text("COMMIT SEASON  /  " + (state.data.demo ? "DEMO" : "RECAP"), 50, 72, 23, theme.muted, 740);
+  text(state.year + " in code", 45, 176, 90, theme.text, 770, 875);
+  text(dayName.format(asDate(view.period.end)) + " cutoff  ·  " +
+    (state.branch === "all" ? "All synced branches" : "Default branch") + (state.repo ? "  ·  One repository" : ""),
+    52, 220, 22, theme.muted);
+
+  const stats = [["Contributions", contributions], ["Commit days", view.dailyCommits.size], ["Active days", active],
+    ["Commits", totals.commits], ["Longest streak", longest + (longest === 1 ? " day" : " days")], ["Active repos", ranked.length]];
+  stats.forEach(([label, total], index) => {
+    const x = 50 + index % 3 * 330;
+    const y = 252 + Math.floor(index / 3) * 112;
+    box(x, y, 320, 100);
+    text(label, x + 17, y + 32, 19, theme.muted, 650, 277);
+    text(typeof total === "number" ? format(total) : total, x + 17, y + 78, 40, theme.text, 750, 280);
+  });
+
+  box(50, 481, 980, 157);
+  text("LINES CHANGED", 72, 518, 18, theme.muted);
+  text(format(lines), 69, 583, 61, theme.accent, 760, 570);
+  text("+" + format(totals.added) + " added", 690, 548, 25, theme.text, 720, 305);
+  text("−" + format(totals.removed) + " removed", 690, 583, 25, theme.text, 720, 305);
+  const addedWidth = lines ? 934 * totals.added / lines : 0;
+  ctx.fillStyle = lines ? "#e4a998" : theme.border;
+  ctx.fillRect(73, 608, 934, 8);
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(73, 608, addedWidth, 8);
+
+  box(50, 655, 617, 238);
+  text("COMMITS BY MONTH", 71, 692, 18, theme.muted);
+  text(peakMonth.commits ? fullMonth.format(asDate(peakMonthKey + "-01")) + " · " + metricValue(peakMonth.commits, "commits") : "No recorded commits",
+    71, 725, 24, theme.text, 710, 565);
+  const highest = Math.max(1, ...months.map(month => month.commits));
+  for (const [index, month] of months.entries()) {
+    const height = 91 * month.commits / highest;
+    const x = 71 + index * 47;
+    ctx.fillStyle = month === peakMonth ? theme.accent : theme.muted;
+    ctx.fillRect(x, 836 - height, 35, Math.max(height, 1));
+    text(month.label, x, 864, 14, theme.muted, 600, 40);
+  }
+
+  box(684, 655, 346, 238);
+  text("LANGUAGES", 704, 692, 18, theme.muted);
+  text(format(languages.length) + (languages.length === 1 ? " language total" : " languages total"), 704, 732, 23, theme.text, 720, 306);
+  languages.slice(0, 3).forEach(([name, bytes], index) => {
+    const y = 770 + 40 * index;
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(704, y - 14, 8, 8);
+    text(name, 721, y, 20, theme.text, 650, 205);
+    text(percentDisplay.format(bytes / languageBytes), 929, y, 20, theme.muted, 650, 80);
+  });
+
+  box(50, 910, 980, 265);
+  text("ACTIVITY HIGHLIGHTS", 72, 948, 18, theme.muted);
+  const highlights = [
+    ["Busiest weekday", highestWeekday.count ? highestWeekday.label + " · " + contributionText(highestWeekday.count) : "—"],
+    ["Peak commit hour (UTC)", peakHour ? peakHour[0] + " · " + metricValue(peakHour[1], "commits") : "—"],
+    ["Peak contribution date", peakDay ? dayName.format(asDate(peakDay.day)) + " · " + contributionText(peakDay.count) : "—"],
+    ["Peak commit date", peakCommitDay ? dayName.format(asDate(peakCommitDay.day)) + " · " + metricValue(peakCommitDay.count, "commits") : "—"],
+    ["Current streak", current + (current === 1 ? " day" : " days")],
+    ["Leading repo activity", ranked.length ? metricValue(ranked[0].commits, "commits") +
+      " · " + percentDisplay.format(ranked[0].commits / totals.commits) + " of commits" : "—"],
+  ];
+  highlights.forEach(([label, value], index) => {
+    const x = 72 + index % 2 * 486;
+    const y = 984 + Math.floor(index / 2) * 68;
+    text(label, x, y, 16, theme.muted, 625, 445);
+    text(value, x, y + 28, 22, theme.text, 720, 445);
+  });
+  text(format(ranked.length - privateCount) + " public repos  ·  " + format(privateCount) + " private repos  ·  Language shares by code bytes",
+    52, 1223, 18, theme.muted, 600);
+  canvas.toBlob(blob => {
+    if (blob) downloadBlob(blob, "commit-season-" + state.year + "-recap.png");
+  }, "image/png");
+}
+
+let wrappedTimer = null;
+let wrappedAutoplay = false;
+let wrappedCounterFrame = 0;
+
+function showStoryValue(scene) {
+  cancelAnimationFrame(wrappedCounterFrame);
+  const target = $("wrapped-value");
+  const isCounter = scene.count !== undefined;
+  const value = scene.value ?? (isCounter ? format(scene.count) : "");
+  target.hidden = !value;
+  target.toggleAttribute("data-counter", isCounter);
+  if (!isCounter) {
+    target.textContent = value;
+    return;
+  }
+  const unitWidth = scene.unit ? Math.ceil(scene.unit.length * .45) + 1 : 0;
+  target.style.setProperty("--counter-length", value.length + unitWidth);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fullValue = scene.unit ? value + " " + scene.unit : value;
+  const screenReader = element("span", fullValue, "story-sr");
+  const display = element("span", reduceMotion || !scene.count ? value : "0");
+  display.setAttribute("aria-hidden", "true");
+  target.replaceChildren(screenReader, display);
+  if (scene.unit) {
+    const unit = element("span", scene.unit, "wrapped-counter-unit");
+    unit.setAttribute("aria-hidden", "true");
+    target.append(unit);
+  }
+  if (reduceMotion || !scene.count) return;
+  const began = performance.now();
+  function showFrame(now) {
+    const progress = Math.min(1, Math.max(0, (now - began) / 800));
+    display.textContent = format(Math.round(scene.count * (1 - (1 - progress) ** 3)));
+    if (progress < 1) wrappedCounterFrame = requestAnimationFrame(showFrame);
+  }
+  wrappedCounterFrame = requestAnimationFrame(showFrame);
+}
+
+function updateWrappedAutoplay() {
+  clearTimeout(wrappedTimer);
+  const toggle = $("wrapped-autoplay");
+  toggle.hidden = wrappedIndex === 0 || wrappedIndex === wrappedScenes.length - 1;
+  toggle.textContent = wrappedAutoplay ? "Pause autoplay" : "Play automatically";
+  if (wrappedAutoplay && !toggle.hidden) wrappedTimer = setTimeout(nextStory, 6500);
+}
+
+function showStory(index) {
+  if (index < 0 || index >= wrappedScenes.length) return;
+  wrappedIndex = index;
+  const scene = wrappedScenes[index];
+  $("wrapped").dataset.scene = scene.id;
+  $("wrapped-label").textContent = scene.label;
+  $("wrapped-title").textContent = scene.title;
+  showStoryValue(scene);
+  $("wrapped-description").textContent = scene.description;
+  $("wrapped-scope").hidden = index !== 0;
+  $("wrapped-visual").replaceChildren(...(scene.visual ? [scene.visual()] : []));
+  $("wrapped-step").textContent = (index + 1) + " / " + wrappedScenes.length;
+  $("wrapped-chapter").textContent = scene.chapter;
+  $("wrapped-progress").setAttribute("aria-valuemax", wrappedScenes.length);
+  $("wrapped-progress").setAttribute("aria-valuenow", index + 1);
+  updateWrappedAutoplay();
+  $("wrapped-progress").replaceChildren(...wrappedScenes.map((_, step) =>
+    element("span", "", step <= index ? "complete" : "")));
+  $("wrapped-back").disabled = index === 0;
+  $("wrapped").scrollTop = 0;
+  const last = index === wrappedScenes.length - 1;
+  $("wrapped-next").textContent = last ? "Done" : index === 0 ? "Start →" : "Next →";
+  const slide = $("wrapped-slide");
+  slide.classList.remove("reveal");
+  void slide.offsetWidth;
+  slide.classList.add("reveal");
+  slide.focus({preventScroll: true});
+}
+
+function startWrapped() {
+  wrappedScenes = buildScenes();
+  $("wrapped-year").textContent = state.year;
+  $("wrapped-source").textContent = state.data.demo ? "Demo data" : "Imported snapshot";
+  $("wrapped").showModal();
+  showStory(0);
+}
+
+function nextStory() {
+  if (wrappedIndex === wrappedScenes.length - 1) $("wrapped").close();
+  else showStory(wrappedIndex + 1);
+}
+
 function showWarnings() {
   const box = $("warning");
   const messages = [];
@@ -1293,10 +1993,12 @@ function render() {
     view = summarize();
   }
   showFilters();
-  $("source").textContent = state.data.demo ? "Demo data" : "Local snapshot · @" + state.data.login;
+  $("source").textContent = state.data.demo ? "Demo data" : "Imported snapshot · @" + state.data.login;
   $("subtitle").textContent = state.data.demo
-    ? "Explore activity, streaks and the projects behind them."
+    ? "You’re viewing a sample year. Import your own snapshot to see your GitHub activity."
     : format(state.data.checked) + " repositories checked during sync";
+  $("hero-import").hidden = !state.data.demo;
+  $("import").textContent = state.data.demo ? "Import your data" : "Import another snapshot";
   showWarnings();
   showMetrics();
   showCalendar();
@@ -1369,7 +2071,44 @@ $("demo").addEventListener("click", () => {
   $("import-error").hidden = true;
   $("guide").close();
 });
-$("import").addEventListener("click", () => $("file").click());
+for (const id of ["import", "hero-import"]) {
+  $(id).addEventListener("click", () => {
+    $("import-error").hidden = true;
+    $("import-dialog").showModal();
+  });
+}
+$("choose-snapshot").addEventListener("click", () => $("file").click());
+$("close-import").addEventListener("click", () => $("import-dialog").close());
+$("import-guide").addEventListener("click", () => {
+  $("import-dialog").close();
+  $("guide").showModal();
+});
+$("play-wrapped").addEventListener("click", startWrapped);
+$("close-wrapped").addEventListener("click", () => $("wrapped").close());
+$("wrapped-back").addEventListener("click", () => showStory(wrappedIndex - 1));
+$("wrapped-next").addEventListener("click", nextStory);
+$("wrapped-autoplay").addEventListener("click", () => {
+  wrappedAutoplay = !wrappedAutoplay;
+  updateWrappedAutoplay();
+});
+$("wrapped").addEventListener("close", () => {
+  cancelAnimationFrame(wrappedCounterFrame);
+  clearTimeout(wrappedTimer);
+  wrappedAutoplay = false;
+});
+for (const [id, field] of [["wrapped-repo", "repo"], ["wrapped-branch", "branch"]]) {
+  $(id).addEventListener("change", event => {
+    state[field] = event.target.value;
+    render();
+    wrappedScenes = buildScenes();
+  });
+}
+$("wrapped").addEventListener("keydown", event => {
+  if (event.target instanceof HTMLSelectElement || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  if (event.key === "ArrowLeft") showStory(wrappedIndex - 1);
+  else if (wrappedIndex + 1 < wrappedScenes.length) nextStory();
+});
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   event.target.value = "";
@@ -1381,6 +2120,7 @@ $("file").addEventListener("change", async event => {
     data.demo = false;
     load(data);
     alert.hidden = true;
+    $("import-dialog").close();
   } catch {
     alert.textContent = "Couldn’t open this snapshot. Choose the JSON file created by sync-github.py.";
     alert.hidden = false;
