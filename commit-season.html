@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Commit Season · Private GitHub activity</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f2; --paper: #fff; --ink: #1d2320; --muted: #59665d;
+  --line: #e2e7de; --green: #245c43; --mint: #e4f2e7;
+  --orange: #a6442e; --radius: 17px;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+button, select { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #795435; outline-offset: 3px; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+.wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+header { background: #fcfcf8; border-bottom: 1px solid var(--line); }
+nav { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 750; letter-spacing: -.025em; white-space: nowrap; }
+.logo { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: #ebffed; background: #24583f; }
+.logo svg { width: 18px; height: 18px; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.theme-switch { display: flex; align-items: center; gap: 7px; }
+.theme-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+.command-download { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.command-download pre { flex: 1 1 190px; margin: 0; }
+.button { display: inline-flex; gap: 7px; align-items: center; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--paper); font-size: 13px; font-weight: 650; }
+.button:hover { border-color: #9fb3a4; }
+.primary { color: #fff; background: #24583f; border-color: #24583f; }
+.primary:hover { background: #174630; }
+main { padding-block: 34px 46px; }
+.hero { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 24px; min-height: 225px; padding: 33px 36px; overflow: hidden; color: #f3fbef; background: #183f31; border-radius: 21px; isolation: isolate; }
+.hero::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .8; background: radial-gradient(ellipse at 93% 65%, #467653 0, transparent 53%); }
+.hero-art { position: absolute; z-index: -1; top: -34%; right: 3%; height: 181%; aspect-ratio: 1; background: repeating-radial-gradient(circle at center, transparent 0 15px, #b5d6a64f 16px, transparent 17px 25px); mask-image: linear-gradient(110deg, transparent 1%, #000 65%); opacity: .75; pointer-events: none; }
+.source { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 680; color: #def1dc; background: #122f25; border: 1px solid #7ba38675; border-radius: 20px; padding: 4px 10px; overflow-wrap: anywhere; }
+.source::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: #a8d89c; }
+h1 { margin: 14px 0 4px; font-size: clamp(35px, 5.3vw, 64px); line-height: 1.03; letter-spacing: -.065em; font-weight: 740; text-wrap: balance; }
+.hero p { margin: 10px 0 0; color: #d3e8d6; }
+.year-picker { position: relative; flex: none; align-self: end; }
+.year-picker select { min-width: 99px; padding: 8px 12px; color: #f4fbef; background: #16392d; border: 1px solid #8aab90; border-radius: 9px; font-weight: 700; }
+.metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-block: 17px; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.metric { padding: 17px 19px; }
+.metric h2 { font-size: 13px; color: var(--muted); font-weight: 660; margin: 0; }
+.metric strong { display: block; margin: 4px 0 1px; font-size: clamp(22px, 3.2vw, 36px); letter-spacing: -.06em; line-height: 1.24; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.muted, small { color: var(--muted); }
+small { font-size: 12px; }
+.plus { color: var(--green); }
+.minus { color: var(--orange); }
+.section { padding: 21px 23px; }
+h2 { font-size: 19px; letter-spacing: -.035em; margin: 0; }
+.heading { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.heading p { margin: 1px 0 0; font-size: 13px; }
+.calendar-scroll { overflow-x: auto; padding: 3px 4px 7px; margin-inline: -4px; }
+.calendar { display: grid; min-width: 812px; row-gap: 5px; }
+.months, .squares { display: grid; grid-template-columns: 31px repeat(var(--weeks), minmax(0, 1fr)); gap: 4px; }
+.months { min-height: 18px; color: var(--muted); font-size: 11px; }
+.months span { width: max-content; }
+.squares { grid-template-rows: repeat(7, auto); align-items: center; }
+.dow { grid-column: 1; color: var(--muted); font-size: 10px; }
+.day { width: 100%; aspect-ratio: 1.16; min-height: 10px; max-height: 18px; padding: 0; border: 0; border-radius: 3px; }
+.day:hover, .day[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #173827; }
+.l0 { background: #edf0e9; } .l1 { background: #cee7d2; } .l2 { background: #9bcca7; } .l3 { background: #62a77d; } .l4 { background: #276347; }
+.future { background: repeating-linear-gradient(130deg, #f8f9f5 0 3px, #edf0e9 3px 4px); }
+.calendar-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 7px; }
+.legend { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.legend i { width: 12px; height: 12px; border-radius: 2px; }
+.day-details { margin-top: 15px; display: flex; align-items: center; gap: 7px 17px; flex-wrap: wrap; border-radius: 9px; background: #f4f7f1; padding: 9px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lower { display: grid; grid-template-columns: 1.13fr 1fr; gap: 15px; margin-top: 15px; align-items: start; }
+.stack { display: grid; gap: 15px; min-width: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 5px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
+th:last-child, td:last-child { padding-right: 0; }
+thead { color: var(--muted); font-size: 11px; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody td:first-child { white-space: normal; overflow-wrap: anywhere; font-weight: 650; }
+.private { font-size: 10px; color: var(--muted); background: #eef0ea; border-radius: 5px; padding: 2px 5px; margin-left: 6px; white-space: nowrap; }
+.show-all { margin-top: 11px; }
+.segmented { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: #edf1ea; flex: none; }
+.segmented button { border: 0; background: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 670; }
+.segmented button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px #294b312b; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: minmax(85px, 112px) 1fr minmax(40px, auto); align-items: center; gap: 8px; font-size: 12px; }
+.bar-row span:first-child { overflow-wrap: anywhere; }
+.bar-row > :last-child { text-align: right; font-weight: 690; font-variant-numeric: tabular-nums; }
+.track { height: 7px; border-radius: 20px; background: #edf1eb; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; background: #609475; }
+.peak { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 31px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 5px 0; text-align: left; font-size: 12px; }
+.peak:hover { color: var(--green); text-decoration: underline; }
+.peak:last-child { border-bottom: 0; }
+.empty { margin: 8px 0; color: var(--muted); font-size: 13px; }
+.notice { padding: 10px 14px; margin-top: 13px; background: #fdf2d9; border-radius: 9px; color: #664913; font-size: 13px; overflow-wrap: anywhere; }
+.notice p { margin: 0; }
+.notice p + p { margin-top: 6px; }
+.notice.info { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.notice ul { margin-block: 8px 0; }
+footer { margin-top: 19px; color: var(--muted); font-size: 12px; }
+footer p { max-width: 80ch; }
+dialog { width: min(550px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 23px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--paper); }
+dialog::backdrop { background: #10291cc0; }
+dialog p, dialog li { font-size: 13px; color: var(--muted); }
+dialog ol { padding-left: 20px; }
+dialog li { margin-bottom: 10px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #edf3ec; padding: 11px; border-radius: 8px; font-size: 12px; user-select: all; }
+@media (min-width:761px) and (max-width:1020px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 28px); }
+  main { padding-top: 17px; }
+  .hero { min-height: 195px; padding: 22px; }
+  .lower { grid-template-columns: minmax(0, 1fr); }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .metric, .section { padding: 14px; }
+}
+@media (max-width: 405px) {
+  .hero { flex-wrap: wrap; gap: 12px; }
+  .actions { gap: 5px; }
+  .button { padding-inline: 8px; }
+  .calendar-footer { flex-wrap: wrap; }
+}
+
+.scope { display:flex; flex-wrap:wrap; align-items:end; gap:9px 16px; margin:17px 0; }
+.scope label { display:grid; gap:3px; font-size:12px; color:var(--muted); font-weight:650; }
+.scope select, .control { min-height:34px; padding:4px 8px; border:1px solid var(--line); background:var(--paper); border-radius:8px; color:var(--ink); }
+#repo-filter { max-width:min(270px, 85vw); }
+#branch-note { align-self:center; font-size:12px; }
+.layout-controls { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.chart-card { margin-top:15px; }
+.chart-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(140px, 235px); gap:22px; align-items:start; }
+.chart-layout.no-key { grid-template-columns:minmax(0,1fr); }
+.chart-scroll { overflow:auto; padding:5px 3px; }
+.chart { display:grid; grid-template-columns:repeat(var(--columns), minmax(0, 1fr)); gap:5px; align-items:end; min-width:410px; }
+.chart-column { display:grid; grid-template-rows: 138px 15px; gap:4px; background:none; border:0; justify-items:stretch; padding:0 1px; min-width:0; }
+.chart-axis { display:grid; grid-template-rows:repeat(5,1fr); height:144px; align-self:start; justify-items:end; font-size:10px; color:var(--muted); line-height:1; padding-right:4px; }
+.chart-axis span:last-child { align-self:end; }
+.chart-frame { display:grid; grid-template-columns:37px minmax(0,1fr); min-width:447px; }
+.chart-column { color:var(--muted); font:inherit; font-size:10px; text-align:center; }
+.chart-column:hover .chart-stack, .chart-column[aria-pressed=true] .chart-stack { outline:1px solid var(--muted); }
+.chart-area { display:flex; flex-direction:column; justify-content:end; height:100%; background:repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%); }
+.chart-stack { display:flex; flex-direction:column-reverse; border-radius:3px 3px 0 0; overflow:hidden; }
+.repo-key { display:grid; gap:5px; max-height:165px; overflow:auto; scrollbar-width:thin; }
+.swatch { display:inline-block; flex:none; width:9px; height:9px; border-radius:2px; background:var(--swatch); }
+.key-item { display:flex; align-items:center; gap:7px; width:100%; background:none; border:0; padding:3px 2px; color:var(--ink); text-align:left; font-size:12px; min-width:0; }
+.key-item:hover { text-decoration:underline; }
+.key-item span:nth-child(2) { flex:1; overflow-wrap:anywhere; }
+.key-item strong { white-space:nowrap; }
+.chart-result { min-height:21px; margin:7px 0 0; font-size:12px; color:var(--muted); }
+.calendar-projects { display:flex; flex-wrap:wrap; gap:3px 9px; width:100%; padding-top:3px; }
+.calendar-projects .key-item { width:auto; }
+.day-stack { display:flex; overflow:hidden; }
+.day-stack i { display:block; height:100%; min-width:0; }
+#calendar-key { display:flex; flex-wrap:wrap; gap:0 10px; max-height:70px; margin-top:5px; }
+#calendar-key .key-item { width:auto; }
+#calendar-key .key-item strong:empty { display:none; }
+.hour-table { display:grid; grid-template-columns:29px repeat(24,minmax(0, 1fr)); align-items:center; gap:4px; min-width:500px; }
+.hour-table .day { aspect-ratio:1.35; }
+.chart-meta { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.month-table { width:100%; margin-top:8px; }
+table.month-table th, table.month-table td { padding-inline:8px; }
+.notice summary { font-weight:650; }
+.notice details + details { margin-top:5px; }
+.figure-controls { display:flex; gap:8px; align-items:center; }
+body.workbench { --bg:#f4f4f8; --paper:#fdfdff; --ink:#1d233c; --muted:#555c77; --line:#d7dae7; --green:#245344; --radius:2px; }
+.workbench header { background:#eeeef6; }
+.workbench .logo { background:#3d407d; border-radius:2px; }
+.workbench .primary { background:#3d407d; border-color:#3d407d; }
+.workbench .hero { border-radius:0; background:#262949; min-height:175px; padding:25px; color:#f8f6ff; }
+.workbench .hero::before { background:linear-gradient(90deg, transparent 1%, #484580); }
+.workbench .hero-art { inset:0 0 0 auto; width:52%; height:100%; background-size:21px 21px; background-image:linear-gradient(90deg,#c1bae938 1px,transparent 1px),linear-gradient(#c1bae938 1px,transparent 1px); mask-image:linear-gradient(90deg,transparent 4%,#000 85%); }
+.workbench .hero p { color:#dedcf5; }
+.workbench .year-picker select,.workbench .source { color:#fff; background:#27294d; border-color:#a6a4cf; border-radius:2px; }
+.workbench .source::before { background:#b8adfc; }
+.workbench h1 { font-size:clamp(34px, 5vw, 58px); }
+.workbench .button, .workbench .control, .workbench .scope select, .workbench .day, .workbench .day-details, .workbench .chart-stack, .workbench .segmented, .workbench .segmented button { border-radius:2px; }
+.workbench .metric strong { font-size:clamp(22px,2.4vw,32px); }
+.workbench .metric strong, .workbench .chart-column, .workbench th { font-family:ui-monospace,Menlo,monospace; letter-spacing:-.06em; }
+.workbench .day-details, .workbench .segmented, .workbench .track { background:#eeeef7; }
+.workbench .l0 { background:#eaebf3; } .workbench .l1 { background:#ddd7f5; } .workbench .l2 { background:#b5abe7; } .workbench .l3 { background:#8c7fce; } .workbench .l4 { background:#544789; }
+.workbench .day:hover, .workbench .day[aria-pressed=true] { box-shadow:inset 0 0 0 1.5px #201d51; }
+.workbench .future { background:repeating-linear-gradient(130deg,#f9f8ff 0 3px,#edeaf5 3px 4px); }
+@media (max-width:760px) {
+  .chart-layout { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .repo-key { max-height:100px; }
+  .chart-card .heading, #calendar-heading, #time-heading { align-items:start; flex-direction:column; }
+  .figure-controls { flex-wrap:wrap; }
+  nav { flex-wrap:wrap; padding-block:8px; gap:6px; }
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Explorer">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6v12m10-12v3a5 5 0 0 1-5 5H7"/><circle cx="7" cy="5" r="2" fill="#24583f"/><circle cx="7" cy="19" r="2" fill="#24583f"/><circle cx="17" cy="5" r="2" fill="#24583f"/></svg></span>Commit Season</div>
+  <div class="actions">
+    <div class="theme-switch">
+      <span class="theme-label" id="theme-label">Style</span>
+      <div class="segmented" id="theme-toggle" role="group" aria-labelledby="theme-label">
+        <button type="button" data-theme="classic" aria-pressed="true">Classic</button>
+        <button type="button" data-theme="workbench" aria-pressed="false">Workbench</button>
+      </div>
+    </div>
+    <button class="button" type="button" id="export" title="Export year summary as PNG">Export PNG</button>
+    <button class="button" type="button" id="setup">Sync guide</button>
+    <button class="button primary" type="button" id="import">Import JSON</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</nav></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-art" aria-hidden="true"></div>
+    <div><span class="source" id="source"></span><h1 id="title">Your year in code</h1><p id="subtitle"></p></div>
+    <label class="year-picker"><select id="year" aria-label="Activity year"></select></label>
+  </section>
+  <div id="import-error" class="notice" role="alert" hidden></div>
+  <div id="warning" class="notice" hidden></div>
+  <div class="scope" aria-label="Commit filters">
+    <label>Repository<select id="repo-filter"></select></label>
+    <label>Branches<select id="branch-filter"><option value="default">Default branch</option><option value="all">All branches</option></select></label>
+    <small id="branch-note" class="muted"></small>
+  </div>
+  <section class="metrics" aria-label="Year overview" id="metrics"></section>
+  <section class="card section" aria-labelledby="activity-title">
+    <div class="heading" id="calendar-heading"><div><h2 id="activity-title">Activity calendar</h2><p class="muted" id="calendar-summary"></p></div>
+      <label class="layout-controls"><span class="muted">Color by</span><select id="calendar-mode" class="control"><option value="contributions">Contributions</option><option value="commits">Commits</option><option value="lines">Lines changed</option><option value="repos">Repositories</option></select></label>
+    </div>
+    <div class="calendar-scroll"><div class="calendar" id="calendar"></div></div>
+    <div class="calendar-footer"><span>Select a day to see its activity.</span><span class="legend" id="legend"></span></div>
+    <div class="day-details" id="day-details" aria-live="polite"></div>
+    <div class="repo-key" id="calendar-key" aria-label="Repository colors" hidden></div>
+  </section>
+  <section class="card section chart-card" aria-labelledby="daily-title">
+    <div class="heading"><div><h2 id="daily-title">Daily activity by repository</h2><p class="muted" id="daily-range"></p></div>
+      <div class="figure-controls"><select id="daily-metric" class="control" aria-label="Daily chart metric"><option value="lines">Lines changed</option><option value="commits">Commits</option><option value="added">Added</option><option value="removed">Removed</option></select>
+      <select id="daily-month" class="control" aria-label="Daily chart month"></select></div>
+    </div>
+    <div class="chart-layout"><div><div class="chart-scroll" id="daily-chart"></div><p class="chart-result" id="daily-result" aria-live="polite"></p></div><div class="repo-key" id="daily-key"></div></div>
+  </section>
+  <section class="card section chart-card" aria-labelledby="monthly-title">
+    <div class="heading"><div><h2 id="monthly-title">Monthly activity</h2><p class="muted" id="monthly-summary"></p></div>
+      <select id="monthly-metric" class="control" aria-label="Monthly chart metric"><option value="commits">Commits</option><option value="lines">Lines changed</option><option value="added">Added</option><option value="removed">Removed</option><option value="contributions">Contributions</option><option value="active">Active days</option></select>
+    </div>
+    <div class="chart-layout"><div><div class="chart-scroll" id="monthly-chart"></div><p class="chart-result" id="monthly-result" aria-live="polite"></p></div><div class="repo-key" id="monthly-key"></div></div>
+    <details><summary>Monthly totals</summary><div class="table-wrap"><table class="month-table" aria-label="Monthly totals"><thead><tr><th scope="col">Month</th><th scope="col">Contributions</th><th scope="col">Active days</th><th scope="col">Commits</th><th scope="col">Added</th><th scope="col">Removed</th></tr></thead><tbody id="month-rows"></tbody></table></div></details>
+  </section>
+  <section class="card section chart-card" aria-labelledby="time-title">
+    <div class="heading" id="time-heading"><div><h2 id="time-title">Most active time</h2><p class="muted" id="time-summary"></p></div>
+      <div class="figure-controls"><select id="time-metric" class="control" aria-label="Time chart metric"><option value="commits">Commits</option><option value="lines">Lines changed</option><option value="added">Added</option><option value="removed">Removed</option></select>
+      <select id="time-zone" class="control" aria-label="Time chart time zone"><option value="local">Local time</option><option value="utc">UTC</option></select></div>
+    </div>
+    <div class="chart-scroll" id="time-chart"></div><p class="chart-result" id="time-result" aria-live="polite"></p>
+  </section>
+  <div class="lower">
+    <section class="card section" aria-labelledby="repos-title">
+      <div class="heading"><div><h2 id="repos-title">Most active repos</h2><p class="muted" id="repo-summary"></p></div>
+        <div class="segmented" aria-label="Rank repositories by" id="repo-sort"><button type="button" data-sort="commits" aria-pressed="true">Commits</button><button type="button" data-sort="lines" aria-pressed="false">Lines</button></div>
+      </div>
+      <div class="table-wrap"><table id="repos-table"><thead><tr><th scope="col">Repository</th><th scope="col">Commits</th><th scope="col">Added</th><th scope="col">Removed</th></tr></thead><tbody id="repos"></tbody></table></div>
+      <p class="empty" id="repos-empty" hidden>No authored commits in this period.</p>
+      <button class="button show-all" type="button" id="show-all" hidden></button>
+    </section>
+    <div class="stack">
+      <section class="card section" aria-labelledby="busiest-title">
+        <div class="heading"><div><h2 id="busiest-title">Busiest days</h2><p class="muted" id="busiest-summary"></p></div>
+          <div class="segmented" aria-label="Group busiest days by" id="day-mode"><button type="button" data-mode="dates" aria-pressed="true">Dates</button><button type="button" data-mode="weekdays" aria-pressed="false">Weekdays</button></div>
+        </div>
+        <label class="layout-controls"><span class="muted">Rank by</span><select id="busiest-metric" class="control"><option value="contributions">Contributions</option><option value="commits">Commits</option><option value="lines">Lines changed</option></select></label>
+        <div id="busiest"></div>
+      </section>
+      <section class="card section" aria-labelledby="languages-title">
+        <div class="heading"><div><h2 id="languages-title">Top languages</h2><p class="muted">Share of code bytes across active repositories</p></div></div>
+        <ul class="bars" id="languages"></ul>
+        <p class="empty" id="languages-empty" hidden>No language breakdown available.</p>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <details><summary>How these stats are counted</summary>
+      <p>GitHub contributions, active days and streaks are account-wide. They follow GitHub’s rules and stay account-wide when you filter commits by repository or branch. Streaks are calculated within the selected year.</p>
+      <p>The hourly chart groups commit timestamps into UTC hour buckets before displaying them in the chosen zone. Local time includes daylight saving changes.</p>
+      <p>Repository rankings and line counts use commits attributed to your GitHub account on the selected branches, grouped by commit date (UTC). All branches includes branches still on GitHub, with each commit hash counted once per repository. Line counts include added and removed text lines across files and exclude merge commits. A commit reachable in multiple repositories can count in each. Language shares reflect each active repository’s current GitHub language breakdown.</p>
+    </details>
+  </footer>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="heading"><h2 id="guide-title">Bring your own GitHub data</h2><button class="button" type="button" id="close-guide">Close</button></div>
+  <p>Download the bundled script to create your own snapshot. This page reads the JSON from disk and makes zero network requests.</p>
+  <ol>
+    <li>Use Python 3 and the official GitHub CLI (<code>gh</code>). In Terminal, sign in with GitHub if needed.<pre>gh auth login --hostname github.com</pre></li>
+    <li>
+      Download the script and run this command from the folder where you saved it. Add <code>--from-year 2024</code> to include older years.
+      <div class="command-download">
+        <pre>python3 sync-github.py</pre>
+        <button class="button primary" type="button" id="download-script">Download sync script</button>
+      </div>
+    </li>
+  </ol>
+  <p>Add <code>--all-branches</code> when syncing to enable the branch switcher. A fresh snapshot also unlocks the hourly chart. With a lot of branches, the scan can take longer.</p>
+  <p>Choose <strong>Import JSON</strong> and select <code>commit-season.json</code>. Private repository names and activity are in that file. Keep it somewhere private. Share this HTML page by itself to share the explorer.</p>
+  <p>Both dashboard layouts open the same snapshot. PNG exports omit account and repository names.</p>
+  <button class="button" type="button" id="demo">Load demo data</button>
+</dialog>
+<script type="application/octet-stream" id="bundled-sync-script">
+IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJDb2xsZWN0IGEgbG9jYWwgQ29tbWl0IFNlYXNvbiBzbmFwc2hvdCB0aHJvdWdo
+IHRoZSBvZmZpY2lhbCBHaXRIdWIgQ0xJLiIiIgoKaW1wb3J0IGFyZ3BhcnNlCmZyb20gZGF0ZXRpbWUgaW1wb3J0IGRhdGUs
+IGRhdGV0aW1lLCB0aW1lem9uZQppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKaW1wb3J0IHN1YnByb2Nl
+c3MKaW1wb3J0IHN5cwppbXBvcnQgdGVtcGZpbGUKCgpDQUxFTkRBUiA9ICIiIgpxdWVyeSgkZnJvbTogRGF0ZVRpbWUhLCAk
+dG86IERhdGVUaW1lISkgewogIHZpZXdlciB7CiAgICBpZAogICAgbG9naW4KICAgIGNvbnRyaWJ1dGlvbnNDb2xsZWN0aW9u
+KGZyb206ICRmcm9tLCB0bzogJHRvKSB7CiAgICAgIHJlc3RyaWN0ZWRDb250cmlidXRpb25zQ291bnQKICAgICAgdG90YWxS
+ZXBvc2l0b3JpZXNXaXRoQ29udHJpYnV0ZWRDb21taXRzCiAgICAgIGNvbnRyaWJ1dGlvbkNhbGVuZGFyIHsgd2Vla3MgeyBj
+b250cmlidXRpb25EYXlzIHsgZGF0ZSBjb250cmlidXRpb25Db3VudCB9IH0gfQogICAgICBjb21taXRDb250cmlidXRpb25z
+QnlSZXBvc2l0b3J5KG1heFJlcG9zaXRvcmllczogMTAwKSB7CiAgICAgICAgcmVwb3NpdG9yeSB7IG5hbWVXaXRoT3duZXIg
+aXNQcml2YXRlIH0KICAgICAgfQogICAgfQogIH0KfQoiIiIKCkhJU1RPUlkgPSAiIiIKcXVlcnkoJG93bmVyOiBTdHJpbmch
+LCAkbmFtZTogU3RyaW5nISwgJGF1dGhvcjogSUQhLCAkZnJvbTogR2l0VGltZXN0YW1wISwKICAgICAgJHRvOiBHaXRUaW1l
+c3RhbXAhLCAkY3Vyc29yOiBTdHJpbmcsICR0aXA6IEdpdE9iamVjdElELCAkdXNlVGlwOiBCb29sZWFuISkgewogIHJlcG9z
+aXRvcnkob3duZXI6ICRvd25lciwgbmFtZTogJG5hbWUpIHsKICAgIG5hbWVXaXRoT3duZXIKICAgIGlzUHJpdmF0ZQogICAg
+ZGVmYXVsdEJyYW5jaFJlZiBAc2tpcChpZjogJHVzZVRpcCkgeyB0YXJnZXQgeyAuLi5IaXN0b3J5UGFnZSB9IH0KICAgIG9i
+amVjdChvaWQ6ICR0aXApIEBpbmNsdWRlKGlmOiAkdXNlVGlwKSB7IC4uLkhpc3RvcnlQYWdlIH0KICB9Cn0KCmZyYWdtZW50
+IEhpc3RvcnlQYWdlIG9uIENvbW1pdCB7CiAgb2lkCiAgaGlzdG9yeShmaXJzdDogMTAwLCBhZnRlcjogJGN1cnNvciwgYXV0
+aG9yOiB7aWQ6ICRhdXRob3J9LCBzaW5jZTogJGZyb20sIHVudGlsOiAkdG8pIHsKICAgIHBhZ2VJbmZvIHsgaGFzTmV4dFBh
+Z2UgZW5kQ3Vyc29yIH0KICAgIG5vZGVzIHsgb2lkIGNvbW1pdHRlZERhdGUgYWRkaXRpb25zIGRlbGV0aW9ucyBwYXJlbnRz
+KGZpcnN0OiAxKSB7IHRvdGFsQ291bnQgfSB9CiAgfQp9CiIiIgoKQlJBTkNIRVMgPSAiIiIKcXVlcnkoJG93bmVyOiBTdHJp
+bmchLCAkbmFtZTogU3RyaW5nISwgJGN1cnNvcjogU3RyaW5nKSB7CiAgcmVwb3NpdG9yeShvd25lcjogJG93bmVyLCBuYW1l
+OiAkbmFtZSkgewogICAgcmVmcyhyZWZQcmVmaXg6ICJyZWZzL2hlYWRzLyIsIGZpcnN0OiAxMDAsIGFmdGVyOiAkY3Vyc29y
+KSB7CiAgICAgIHBhZ2VJbmZvIHsgaGFzTmV4dFBhZ2UgZW5kQ3Vyc29yIH0KICAgICAgbm9kZXMgeyB0YXJnZXQgeyAuLi4g
+b24gQ29tbWl0IHsgb2lkIH0gfSB9CiAgICB9CiAgfQp9CiIiIgoKY2xhc3MgR2l0SHViRXJyb3IoRXhjZXB0aW9uKToKICAg
+IHBhc3MKCgpkZWYgYXBpKCphcmdzLCBwYXlsb2FkPU5vbmUpOgogICAgY29tbWFuZCA9IFsiZ2giLCAiYXBpIiwgIi0taG9z
+dG5hbWUiLCAiZ2l0aHViLmNvbSIsICphcmdzXQogICAgdHJ5OgogICAgICAgIHJlc3VsdCA9IHN1YnByb2Nlc3MucnVuKAog
+ICAgICAgICAgICBjb21tYW5kLCBpbnB1dD1qc29uLmR1bXBzKHBheWxvYWQpIGlmIHBheWxvYWQgZWxzZSBOb25lLAogICAg
+ICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUsIHRpbWVvdXQ9OTAsIGNoZWNrPUZhbHNlLAogICAgICAg
+ICkKICAgIGV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvciBhcyBlcnJvcjoKICAgICAgICByYWlzZSBHaXRIdWJFcnJvcigiR2l0
+SHViIENMSSAoZ2gpIGlzIHJlcXVpcmVkLiBJbnN0YWxsIGl0LCB0aGVuIHJ1biBnaCBhdXRoIGxvZ2luIC0taG9zdG5hbWUg
+Z2l0aHViLmNvbS4iKSBmcm9tIGVycm9yCiAgICBleGNlcHQgc3VicHJvY2Vzcy5UaW1lb3V0RXhwaXJlZCBhcyBlcnJvcjoK
+ICAgICAgICByYWlzZSBHaXRIdWJFcnJvcigiR2l0SHViIHJlcXVlc3QgdGltZWQgb3V0LiIpIGZyb20gZXJyb3IKICAgIGlm
+IHJlc3VsdC5yZXR1cm5jb2RlOgogICAgICAgIHJhaXNlIEdpdEh1YkVycm9yKHJlc3VsdC5zdGRlcnIuc3RyaXAoKSBvciAi
+R2l0SHViIEFQSSByZXF1ZXN0IGZhaWxlZC4iKQogICAgZGF0YSA9IGpzb24ubG9hZHMocmVzdWx0LnN0ZG91dCkKICAgIGlm
+IGlzaW5zdGFuY2UoZGF0YSwgZGljdCkgYW5kIGRhdGEuZ2V0KCJlcnJvcnMiKToKICAgICAgICByYWlzZSBHaXRIdWJFcnJv
+cigiOyAiLmpvaW4oZXJyb3JbIm1lc3NhZ2UiXSBmb3IgZXJyb3IgaW4gZGF0YVsiZXJyb3JzIl0pKQogICAgcmV0dXJuIGRh
+dGEKCgpkZWYgZ3JhcGhxbChxdWVyeSwgKip2YXJpYWJsZXMpOgogICAgcmV0dXJuIGFwaSgiZ3JhcGhxbCIsICItLWlucHV0
+IiwgIi0iLCBwYXlsb2FkPXsicXVlcnkiOiBxdWVyeSwgInZhcmlhYmxlcyI6IHZhcmlhYmxlc30pWyJkYXRhIl0KCgpkZWYg
+dGltZXN0YW1wKGRheSwgZW5kPUZhbHNlKToKICAgIHJldHVybiBkYXkuaXNvZm9ybWF0KCkgKyAoIlQyMzo1OTo1OVoiIGlm
+IGVuZCBlbHNlICJUMDA6MDA6MDBaIikKCgpkZWYgY29sbGVjdF9jYWxlbmRhcihmaXJzdF95ZWFyLCB0b2RheSk6CiAgICBw
+ZXJpb2RzLCBjYW5kaWRhdGVzID0gW10sIHt9CiAgICBmb3IgeWVhciBpbiByYW5nZShmaXJzdF95ZWFyLCB0b2RheS55ZWFy
+ICsgMSk6CiAgICAgICAgcHJpbnQoZiJSZWFkaW5nIHRoZSB7eWVhcn0gY29udHJpYnV0aW9uIGNhbGVuZGFy4oCmIiwgZmls
+ZT1zeXMuc3RkZXJyKQogICAgICAgIHN0YXJ0ID0gZGF0ZSh5ZWFyLCAxLCAxKQogICAgICAgIGVuZCA9IG1pbihkYXRlKHll
+YXIsIDEyLCAzMSksIHRvZGF5KQogICAgICAgICMgRGlzam9pbnQgaGFsZi15ZWFyIHJlcXVlc3RzIHN0YXkgYmVsb3cgdGhl
+IEFQSSdzIG9uZS15ZWFyIHJhbmdlIGxpbWl0LgogICAgICAgIHdpbmRvd3MgPSBbKHN0YXJ0LCBtaW4oZW5kLCBkYXRlKHll
+YXIsIDYsIDMwKSkpXQogICAgICAgIGlmIGVuZC5tb250aCA+IDY6CiAgICAgICAgICAgIHdpbmRvd3MuYXBwZW5kKChkYXRl
+KHllYXIsIDcsIDEpLCBlbmQpKQogICAgICAgIHBlcmlvZCA9IHsieWVhciI6IHllYXIsICJlbmQiOiBlbmQuaXNvZm9ybWF0
+KCksICJkYXlzIjoge30sCiAgICAgICAgICAgICAgICAgICJyZXN0cmljdGVkIjogMCwgImRpc2NvdmVyeUxpbWl0ZWQiOiBG
+YWxzZX0KICAgICAgICBmb3Igd2luZG93X3N0YXJ0LCB3aW5kb3dfZW5kIGluIHdpbmRvd3M6CiAgICAgICAgICAgIHZpZXdl
+ciA9IGdyYXBocWwoQ0FMRU5EQVIsICoqewogICAgICAgICAgICAgICAgImZyb20iOiB0aW1lc3RhbXAod2luZG93X3N0YXJ0
+KSwKICAgICAgICAgICAgICAgICJ0byI6IHRpbWVzdGFtcCh3aW5kb3dfZW5kLCBlbmQ9VHJ1ZSksCiAgICAgICAgICAgIH0p
+WyJ2aWV3ZXIiXQogICAgICAgICAgICBjb2xsZWN0aW9uID0gdmlld2VyWyJjb250cmlidXRpb25zQ29sbGVjdGlvbiJdCiAg
+ICAgICAgICAgIHJlcG9fY29udHJpYnV0aW9ucyA9IGNvbGxlY3Rpb25bImNvbW1pdENvbnRyaWJ1dGlvbnNCeVJlcG9zaXRv
+cnkiXQogICAgICAgICAgICBmb3IgaXRlbSBpbiByZXBvX2NvbnRyaWJ1dGlvbnM6CiAgICAgICAgICAgICAgICByZXBvID0g
+aXRlbVsicmVwb3NpdG9yeSJdCiAgICAgICAgICAgICAgICBjYW5kaWRhdGVzW3JlcG9bIm5hbWVXaXRoT3duZXIiXS5sb3dl
+cigpXSA9IHJlcG9bIm5hbWVXaXRoT3duZXIiXQogICAgICAgICAgICBwZXJpb2RbInJlc3RyaWN0ZWQiXSArPSBjb2xsZWN0
+aW9uWyJyZXN0cmljdGVkQ29udHJpYnV0aW9uc0NvdW50Il0KICAgICAgICAgICAgcGVyaW9kWyJkaXNjb3ZlcnlMaW1pdGVk
+Il0gfD0gKAogICAgICAgICAgICAgICAgY29sbGVjdGlvblsidG90YWxSZXBvc2l0b3JpZXNXaXRoQ29udHJpYnV0ZWRDb21t
+aXRzIl0gPiBsZW4ocmVwb19jb250cmlidXRpb25zKQogICAgICAgICAgICApCiAgICAgICAgICAgIGxvd2VyLCB1cHBlciA9
+IHdpbmRvd19zdGFydC5pc29mb3JtYXQoKSwgd2luZG93X2VuZC5pc29mb3JtYXQoKQogICAgICAgICAgICBmb3Igd2VlayBp
+biBjb2xsZWN0aW9uWyJjb250cmlidXRpb25DYWxlbmRhciJdWyJ3ZWVrcyJdOgogICAgICAgICAgICAgICAgZm9yIGRheSBp
+biB3ZWVrWyJjb250cmlidXRpb25EYXlzIl06CiAgICAgICAgICAgICAgICAgICAgaWYgbG93ZXIgPD0gZGF5WyJkYXRlIl0g
+PD0gdXBwZXI6CiAgICAgICAgICAgICAgICAgICAgICAgIHBlcmlvZFsiZGF5cyJdW2RheVsiZGF0ZSJdXSA9IGRheVsiY29u
+dHJpYnV0aW9uQ291bnQiXQogICAgICAgIHBlcmlvZHMuYXBwZW5kKHBlcmlvZCkKICAgIHJldHVybiB2aWV3ZXIsIHBlcmlv
+ZHMsIGNhbmRpZGF0ZXMKCgpkZWYgcmVhZF9oaXN0b3J5KGZ1bGxfbmFtZSwgYXV0aG9yLCBmaXJzdF9kYXksIGxhc3RfZGF5
+LCB0aXA9Tm9uZSk6CiAgICBvd25lciwgbmFtZSA9IGZ1bGxfbmFtZS5zcGxpdCgiLyIsIDEpCiAgICBjdXJzb3IgPSBOb25l
+CiAgICBjb21taXRzID0ge30KICAgIHdoaWxlIFRydWU6CiAgICAgICAgcmVwbyA9IGdyYXBocWwoCiAgICAgICAgICAgIEhJ
+U1RPUlksIG93bmVyPW93bmVyLCBuYW1lPW5hbWUsIGF1dGhvcj1hdXRob3IsIGN1cnNvcj1jdXJzb3IsCiAgICAgICAgICAg
+IHRpcD10aXAsIHVzZVRpcD10aXAgaXMgbm90IE5vbmUsICoqewogICAgICAgICAgICAgICAgImZyb20iOiB0aW1lc3RhbXAo
+Zmlyc3RfZGF5KSwKICAgICAgICAgICAgICAgICJ0byI6IHRpbWVzdGFtcChsYXN0X2RheSwgZW5kPVRydWUpLAogICAgICAg
+ICAgICB9LAogICAgICAgIClbInJlcG9zaXRvcnkiXQogICAgICAgIGlmIHJlcG8gaXMgTm9uZToKICAgICAgICAgICAgcmFp
+c2UgR2l0SHViRXJyb3IoIlJlcG9zaXRvcnkgaXMgdW5hdmFpbGFibGUgdG8gdGhpcyBhY2NvdW50LiIpCiAgICAgICAgaWYg
+dGlwIGlzIE5vbmU6CiAgICAgICAgICAgIHRhcmdldCA9IChyZXBvWyJkZWZhdWx0QnJhbmNoUmVmIl0gb3Ige30pLmdldCgi
+dGFyZ2V0IikKICAgICAgICAgICAgaWYgbm90IHRhcmdldDoKICAgICAgICAgICAgICAgIGJyZWFrCiAgICAgICAgICAgIHRp
+cCA9IHRhcmdldFsib2lkIl0KICAgICAgICBlbHNlOgogICAgICAgICAgICB0YXJnZXQgPSByZXBvWyJvYmplY3QiXQogICAg
+ICAgICAgICBpZiBub3QgdGFyZ2V0OgogICAgICAgICAgICAgICAgcmFpc2UgR2l0SHViRXJyb3IoIkJyYW5jaCB0aXAgaXMg
+bm8gbG9uZ2VyIGF2YWlsYWJsZS4iKQogICAgICAgIGhpc3RvcnkgPSB0YXJnZXRbImhpc3RvcnkiXQogICAgICAgIGZvciBj
+b21taXQgaW4gaGlzdG9yeVsibm9kZXMiXToKICAgICAgICAgICAgc3RhbXAgPSBkYXRldGltZS5mcm9taXNvZm9ybWF0KGNv
+bW1pdFsiY29tbWl0dGVkRGF0ZSJdLnJlcGxhY2UoIloiLCAiKzAwOjAwIikpCiAgICAgICAgICAgIHN0YW1wID0gc3RhbXAu
+YXN0aW1lem9uZSh0aW1lem9uZS51dGMpCiAgICAgICAgICAgIGlmIGZpcnN0X2RheSA8PSBzdGFtcC5kYXRlKCkgPD0gbGFz
+dF9kYXk6CiAgICAgICAgICAgICAgICBjb3VudHMgPSAoY29tbWl0WyJhZGRpdGlvbnMiXSwgY29tbWl0WyJkZWxldGlvbnMi
+XSkKICAgICAgICAgICAgICAgIGlmIGNvbW1pdFsicGFyZW50cyJdWyJ0b3RhbENvdW50Il0gPj0gMjoKICAgICAgICAgICAg
+ICAgICAgICBjb3VudHMgPSAoMCwgMCkKICAgICAgICAgICAgICAgIGNvbW1pdHNbY29tbWl0WyJvaWQiXV0gPSAoc3RhbXAs
+ICpjb3VudHMpCiAgICAgICAgcGFnZSA9IGhpc3RvcnlbInBhZ2VJbmZvIl0KICAgICAgICBpZiBub3QgcGFnZVsiaGFzTmV4
+dFBhZ2UiXToKICAgICAgICAgICAgYnJlYWsKICAgICAgICBjdXJzb3IgPSBwYWdlWyJlbmRDdXJzb3IiXQogICAgcmV0dXJu
+IHJlcG8sIHRpcCwgY29tbWl0cwoKCmRlZiBicmFuY2hfdGlwcyhmdWxsX25hbWUpOgogICAgb3duZXIsIG5hbWUgPSBmdWxs
+X25hbWUuc3BsaXQoIi8iLCAxKQogICAgY3Vyc29yID0gTm9uZQogICAgdGlwcyA9IHNldCgpCiAgICB3aGlsZSBUcnVlOgog
+ICAgICAgIHJlcG8gPSBncmFwaHFsKEJSQU5DSEVTLCBvd25lcj1vd25lciwgbmFtZT1uYW1lLCBjdXJzb3I9Y3Vyc29yKVsi
+cmVwb3NpdG9yeSJdCiAgICAgICAgaWYgcmVwbyBpcyBOb25lOgogICAgICAgICAgICByYWlzZSBHaXRIdWJFcnJvcigiUmVw
+b3NpdG9yeSBpcyB1bmF2YWlsYWJsZSB0byB0aGlzIGFjY291bnQuIikKICAgICAgICByZWZzID0gcmVwb1sicmVmcyJdCiAg
+ICAgICAgZm9yIHJlZiBpbiAocmVmcyBvciB7fSkuZ2V0KCJub2RlcyIsIFtdKToKICAgICAgICAgICAgdGFyZ2V0ID0gKHJl
+ZiBvciB7fSkuZ2V0KCJ0YXJnZXQiKQogICAgICAgICAgICBpZiB0YXJnZXQgYW5kICJvaWQiIGluIHRhcmdldDoKICAgICAg
+ICAgICAgICAgIHRpcHMuYWRkKHRhcmdldFsib2lkIl0pCiAgICAgICAgaWYgbm90IHJlZnMgb3Igbm90IHJlZnNbInBhZ2VJ
+bmZvIl1bImhhc05leHRQYWdlIl06CiAgICAgICAgICAgIHJldHVybiB0aXBzCiAgICAgICAgY3Vyc29yID0gcmVmc1sicGFn
+ZUluZm8iXVsiZW5kQ3Vyc29yIl0KCgpkZWYgYnVja2V0KGNvbW1pdHMpOgogICAgZGF5cywgaG91cnMgPSB7fSwge30KICAg
+IGZvciBzdGFtcCwgYWRkZWQsIHJlbW92ZWQgaW4gY29tbWl0cy52YWx1ZXMoKToKICAgICAgICBkYXkgPSBzdGFtcC5kYXRl
+KCkuaXNvZm9ybWF0KCkKICAgICAgICBob3VyID0gc3RhbXAuc3RyZnRpbWUoIiVZLSVtLSVkVCVIIikKICAgICAgICBmb3Ig
+dG90YWxzIGluIChkYXlzLnNldGRlZmF1bHQoZGF5LCBbMCwgMCwgMF0pLCBob3Vycy5zZXRkZWZhdWx0KGhvdXIsIFswLCAw
+LCAwXSkpOgogICAgICAgICAgICB0b3RhbHNbMF0gKz0gMQogICAgICAgICAgICB0b3RhbHNbMV0gKz0gYWRkZWQKICAgICAg
+ICAgICAgdG90YWxzWzJdICs9IHJlbW92ZWQKICAgIHJldHVybiBkYXlzLCBob3VycwoKCmRlZiBjaGVja19zZXNzaW9uKGVy
+cm9yKToKICAgIGlmIGFueShyZWFzb24gaW4gc3RyKGVycm9yKS5sb3dlcigpIGZvciByZWFzb24gaW4gKAogICAgICAgICJy
+YXRlIGxpbWl0IiwgImJhZCBjcmVkZW50aWFscyIsICJodHRwIDQwMSIsICJodHRwIDQyOSIsCiAgICApKToKICAgICAgICBy
+YWlzZSBlcnJvcgoKCmRlZiBzbmFwc2hvdChmaXJzdF95ZWFyLCB0b2RheSwgZXh0cmFfcmVwb3MsIGFsbF9icmFuY2hlcz1G
+YWxzZSk6CiAgICB2aWV3ZXIsIHBlcmlvZHMsIGNhbmRpZGF0ZXMgPSBjb2xsZWN0X2NhbGVuZGFyKGZpcnN0X3llYXIsIHRv
+ZGF5KQogICAgcGFnZXMgPSBhcGkoInVzZXIvcmVwb3M/cGVyX3BhZ2U9MTAwIiwgIi0tcGFnaW5hdGUiLCAiLS1zbHVycCIp
+CiAgICBmb3IgcGFnZSBpbiBwYWdlczoKICAgICAgICBmb3IgcmVwbyBpbiBwYWdlOgogICAgICAgICAgICBjYW5kaWRhdGVz
+W3JlcG9bImZ1bGxfbmFtZSJdLmxvd2VyKCldID0gcmVwb1siZnVsbF9uYW1lIl0KICAgIGZvciBuYW1lIGluIGV4dHJhX3Jl
+cG9zOgogICAgICAgIGNhbmRpZGF0ZXNbbmFtZS5sb3dlcigpXSA9IG5hbWUKCiAgICByZXBvc2l0b3JpZXMsIHdhcm5pbmdz
+ID0gW10sIFtdCiAgICBuYW1lcyA9IHNvcnRlZChjYW5kaWRhdGVzLnZhbHVlcygpLCBrZXk9c3RyLmxvd2VyKQogICAgZmly
+c3RfZGF5ID0gZGF0ZShmaXJzdF95ZWFyLCAxLCAxKQogICAgZm9yIGluZGV4LCBuYW1lIGluIGVudW1lcmF0ZShuYW1lcywg
+MSk6CiAgICAgICAgaWYgaW5kZXggPT0gMSBvciBpbmRleCAlIDEwID09IDAgb3IgaW5kZXggPT0gbGVuKG5hbWVzKToKICAg
+ICAgICAgICAgc2NvcGUgPSAiYWxsIGJyYW5jaGVzIiBpZiBhbGxfYnJhbmNoZXMgZWxzZSAiZGVmYXVsdCBicmFuY2giCiAg
+ICAgICAgICAgIHByaW50KGYiQ2hlY2tpbmcge3Njb3BlfSDCtyB7aW5kZXh9L3tsZW4obmFtZXMpfSByZXBvc2l0b3JpZXMi
+LCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgdHJ5OgogICAgICAgICAgICByZXBvLCBkZWZhdWx0X3RpcCwgY29tbWl0cyA9
+IHJlYWRfaGlzdG9yeShuYW1lLCB2aWV3ZXJbImlkIl0sIGZpcnN0X2RheSwgdG9kYXkpCiAgICAgICAgZXhjZXB0IEdpdEh1
+YkVycm9yIGFzIGVycm9yOgogICAgICAgICAgICBjaGVja19zZXNzaW9uKGVycm9yKQogICAgICAgICAgICB3YXJuaW5ncy5h
+cHBlbmQoZiJ7bmFtZX0gwrcgSGlzdG9yeSB1bmF2YWlsYWJsZSAoe2Vycm9yfSkiKQogICAgICAgICAgICBjb250aW51ZQog
+ICAgICAgIGRheXMsIGhvdXJzID0gYnVja2V0KGNvbW1pdHMpCiAgICAgICAgZW50cnkgPSB7Im5hbWUiOiByZXBvWyJuYW1l
+V2l0aE93bmVyIl0sICJwcml2YXRlIjogcmVwb1siaXNQcml2YXRlIl0sCiAgICAgICAgICAgICAgICAgImRheXMiOiBkYXlz
+LCAiaG91cnMiOiBob3Vyc30KICAgICAgICBpZiBhbGxfYnJhbmNoZXMgYW5kIGRlZmF1bHRfdGlwOgogICAgICAgICAgICB0
+cnk6CiAgICAgICAgICAgICAgICB0aXBzID0gYnJhbmNoX3RpcHMobmFtZSkKICAgICAgICAgICAgZXhjZXB0IEdpdEh1YkVy
+cm9yIGFzIGVycm9yOgogICAgICAgICAgICAgICAgY2hlY2tfc2Vzc2lvbihlcnJvcikKICAgICAgICAgICAgICAgIHdhcm5p
+bmdzLmFwcGVuZChmIntuYW1lfSDCtyBCcmFuY2ggbGlzdCB1bmF2YWlsYWJsZSAoe2Vycm9yfSkiKQogICAgICAgICAgICAg
+ICAgdGlwcyA9IHNldCgpCiAgICAgICAgICAgIG1pc3NlZCA9IDAKICAgICAgICAgICAgZm9yIHRpcCBpbiBzb3J0ZWQodGlw
+cyAtIHtkZWZhdWx0X3RpcH0pOgogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIF8sIF8sIGJyYW5j
+aF9jb21taXRzID0gcmVhZF9oaXN0b3J5KG5hbWUsIHZpZXdlclsiaWQiXSwgZmlyc3RfZGF5LCB0b2RheSwgdGlwKQogICAg
+ICAgICAgICAgICAgICAgIGNvbW1pdHMudXBkYXRlKGJyYW5jaF9jb21taXRzKQogICAgICAgICAgICAgICAgZXhjZXB0IEdp
+dEh1YkVycm9yIGFzIGVycm9yOgogICAgICAgICAgICAgICAgICAgIGNoZWNrX3Nlc3Npb24oZXJyb3IpCiAgICAgICAgICAg
+ICAgICAgICAgbWlzc2VkICs9IDEKICAgICAgICAgICAgaWYgbWlzc2VkOgogICAgICAgICAgICAgICAgd2FybmluZ3MuYXBw
+ZW5kKGYie25hbWV9IMK3IEhpc3RvcnkgdW5hdmFpbGFibGUgZm9yIHttaXNzZWR9IGJyYW5jaCB0aXBzLiIpCiAgICAgICAg
+ICAgIGVudHJ5WyJhbGxEYXlzIl0sIGVudHJ5WyJhbGxIb3VycyJdID0gYnVja2V0KGNvbW1pdHMpCiAgICAgICAgaWYgbm90
+IGNvbW1pdHM6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgdHJ5OgogICAgICAgICAgICBlbnRyeVsibGFuZ3VhZ2Vz
+Il0gPSBhcGkoZiJyZXBvcy97cmVwb1snbmFtZVdpdGhPd25lciddfS9sYW5ndWFnZXMiKQogICAgICAgIGV4Y2VwdCBHaXRI
+dWJFcnJvciBhcyBlcnJvcjoKICAgICAgICAgICAgY2hlY2tfc2Vzc2lvbihlcnJvcikKICAgICAgICAgICAgZW50cnlbImxh
+bmd1YWdlcyJdID0ge30KICAgICAgICAgICAgd2FybmluZ3MuYXBwZW5kKGYie25hbWV9IMK3IExhbmd1YWdlcyB1bmF2YWls
+YWJsZSAoe2Vycm9yfSkiKQogICAgICAgIHJlcG9zaXRvcmllcy5hcHBlbmQoZW50cnkpCiAgICByZXR1cm4gewogICAgICAg
+ICJ2ZXJzaW9uIjogMSwgImxvZ2luIjogdmlld2VyWyJsb2dpbiJdLCAicGVyaW9kcyI6IHBlcmlvZHMsCiAgICAgICAgInJl
+cG9zaXRvcmllcyI6IHJlcG9zaXRvcmllcywgIndhcm5pbmdzIjogd2FybmluZ3MsICJjaGVja2VkIjogbGVuKG5hbWVzKSwK
+ICAgICAgICAiYWxsQnJhbmNoZXMiOiBhbGxfYnJhbmNoZXMsICJob3VybHkiOiBUcnVlLAogICAgICAgICJleHBvcnRlZEF0
+IjogZGF0ZXRpbWUubm93KHRpbWV6b25lLnV0YykuaXNvZm9ybWF0KHRpbWVzcGVjPSJzZWNvbmRzIiksCiAgICB9CgoKZGVm
+IHNhdmUoZGF0YSwgZGVzdGluYXRpb24pOgogICAgIyBXcml0ZSBhIHVzZXItb25seSBmaWxlIGFuZCByZXRhaW4gYW55IHBy
+ZXZpb3VzIHNuYXBzaG90IGlmIHRoZSBzeW5jIGZhaWxzLgogICAgd2l0aCB0ZW1wZmlsZS5OYW1lZFRlbXBvcmFyeUZpbGUo
+CiAgICAgICAgbW9kZT0idyIsIGVuY29kaW5nPSJ1dGYtOCIsIHByZWZpeD0iLmNvbW1pdC1zZWFzb24tIiwgZGlyPWRlc3Rp
+bmF0aW9uLnBhcmVudCwgZGVsZXRlPUZhbHNlLAogICAgKSBhcyBoYW5kbGU6CiAgICAgICAgdGVtcG9yYXJ5ID0gUGF0aCho
+YW5kbGUubmFtZSkKICAgICAgICB0cnk6CiAgICAgICAgICAgIGpzb24uZHVtcChkYXRhLCBoYW5kbGUsIGVuc3VyZV9hc2Np
+aT1GYWxzZSwgc2VwYXJhdG9ycz0oIiwiLCAiOiIpKQogICAgICAgICAgICBoYW5kbGUuY2xvc2UoKQogICAgICAgICAgICB0
+ZW1wb3JhcnkucmVwbGFjZShkZXN0aW5hdGlvbikKICAgICAgICBmaW5hbGx5OgogICAgICAgICAgICB0ZW1wb3JhcnkudW5s
+aW5rKG1pc3Npbmdfb2s9VHJ1ZSkKCgpkZWYgbWFpbigpOgogICAgdG9kYXkgPSBkYXRldGltZS5ub3codGltZXpvbmUudXRj
+KS5kYXRlKCkKICAgIHBhcnNlciA9IGFyZ3BhcnNlLkFyZ3VtZW50UGFyc2VyKGRlc2NyaXB0aW9uPV9fZG9jX18pCiAgICBw
+YXJzZXIuYWRkX2FyZ3VtZW50KCItLWZyb20teWVhciIsIHR5cGU9aW50LCBkZWZhdWx0PXRvZGF5LnllYXIsCiAgICAgICAg
+ICAgICAgICAgICAgICAgIGhlbHA9ImluY2x1ZGUgZXZlcnkgeWVhciBmcm9tIHRoaXMgb25lIHRocm91Z2ggdGhlIGN1cnJl
+bnQgeWVhciIpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLXJlcG8iLCBhY3Rpb249ImFwcGVuZCIsIGRlZmF1bHQ9W10s
+IG1ldGF2YXI9Ik9XTkVSL05BTUUiLAogICAgICAgICAgICAgICAgICAgICAgICBoZWxwPSJjaGVjayBhbiBleHRyYSByZXBv
+c2l0b3J5IChyZXBlYXRhYmxlKSIpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLWFsbC1icmFuY2hlcyIsIGFjdGlvbj0i
+c3RvcmVfdHJ1ZSIsCiAgICAgICAgICAgICAgICAgICAgICAgIGhlbHA9ImluY2x1ZGUgY29tbWl0cyByZWFjaGFibGUgZnJv
+bSBldmVyeSBicmFuY2ggc3RpbGwgb24gR2l0SHViIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tb3V0cHV0IiwgdHlw
+ZT1QYXRoLCBkZWZhdWx0PVBhdGgoImNvbW1pdC1zZWFzb24uanNvbiIpLAogICAgICAgICAgICAgICAgICAgICAgICBoZWxw
+PSJkZXN0aW5hdGlvbiBmaWxlIChkZWZhdWx0OiAuL2NvbW1pdC1zZWFzb24uanNvbikiKQogICAgYXJncyA9IHBhcnNlci5w
+YXJzZV9hcmdzKCkKICAgIGlmIG5vdCAyMDA4IDw9IGFyZ3MuZnJvbV95ZWFyIDw9IHRvZGF5LnllYXI6CiAgICAgICAgcGFy
+c2VyLmVycm9yKGYiLS1mcm9tLXllYXIgbXVzdCBiZSBiZXR3ZWVuIDIwMDggYW5kIHt0b2RheS55ZWFyfSIpCiAgICBpZiBh
+bnkobGVuKG5hbWUuc3BsaXQoIi8iKSkgIT0gMiBvciBub3QgYWxsKG5hbWUuc3BsaXQoIi8iKSkgZm9yIG5hbWUgaW4gYXJn
+cy5yZXBvKToKICAgICAgICBwYXJzZXIuZXJyb3IoIi0tcmVwbyByZXF1aXJlcyBPV05FUi9OQU1FIikKICAgIHRyeToKICAg
+ICAgICBkYXRhID0gc25hcHNob3QoYXJncy5mcm9tX3llYXIsIHRvZGF5LCBhcmdzLnJlcG8sIGFyZ3MuYWxsX2JyYW5jaGVz
+KQogICAgICAgIHNhdmUoZGF0YSwgYXJncy5vdXRwdXQuZXhwYW5kdXNlcigpKQogICAgZXhjZXB0IChHaXRIdWJFcnJvciwg
+T1NFcnJvciwgVmFsdWVFcnJvcikgYXMgZXJyb3I6CiAgICAgICAgcHJpbnQoZiJTeW5jIHN0b3BwZWQgwrcge2Vycm9yfSIs
+IGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMQogICAgcHJpbnQoZiJTYXZlZCB7YXJncy5vdXRwdXR9IMK3IHts
+ZW4oZGF0YVsncmVwb3NpdG9yaWVzJ10pfSBhY3RpdmUgcmVwb3NpdG9yaWVzIikKICAgIGlmIGRhdGFbIndhcm5pbmdzIl06
+CiAgICAgICAgcHJpbnQoZiJ7bGVuKGRhdGFbJ3dhcm5pbmdzJ10pfSByZXBvc2l0b3J5IHdhcm5pbmdzIGFyZSBsaXN0ZWQg
+aW4gdGhlIGV4cGxvcmVyLiIpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuZXhp
+dChtYWluKCkpCg==
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const number = new Intl.NumberFormat("en-US");
+const format = value => number.format(value);
+const dayName = new Intl.DateTimeFormat("en-US", {month: "short", day: "numeric", weekday: "short", timeZone: "UTC"});
+const monthName = new Intl.DateTimeFormat("en-US", {month: "short", timeZone: "UTC"});
+const fullWeekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const MS_DAY = 86400000;
+const dayKey = date => date.toISOString().slice(0, 10);
+const asDate = key => new Date(key + "T00:00:00Z");
+const weekday = date => (date.getUTCDay() + 6) % 7;
+const dateRange = (start, end) => Array.from(
+  {length: Math.round((asDate(end) - asDate(start)) / MS_DAY) + 1},
+  (_, index) => dayKey(new Date(+asDate(start) + index * MS_DAY))
+);
+const emptyCounts = () => ({commits: 0, added: 0, removed: 0});
+const contributionText = count => format(count) + (count === 1 ? " contribution" : " contributions");
+const palettes = {
+  TypeScript: "#3472ae", Python: "#4b775a", Swift: "#b75e43", CSS: "#896ab1",
+  JavaScript: "#a58031", Shell: "#709358", HTML: "#b76350", Rust: "#ad6246",
+};
+const state = {
+  data: null, year: null, day: null, sort: "commits", mode: "dates", expanded: false,
+  repo: "", branch: "default",
+};
+const projectColors = ["#358575", "#7458bd", "#cb6843", "#3d72b7", "#b58b30", "#a34576", "#657d3d", "#88644c"];
+const colorsByRepo = new Map();
+const colorFor = name => colorsByRepo.get(name) || "#698b7c";
+const metricNames = {contributions: "Contributions", active: "Active days", commits: "Commits",
+  lines: "Lines changed", added: "Lines added", removed: "Lines removed", repos: "Active repositories"};
+const valueOf = (counts, key) => key === "lines" ? counts.added + counts.removed : counts[key];
+let view;
+let dayButtons = new Map();
+
+function element(tag, value = "", className = "") {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  node.className = className;
+  return node;
+}
+
+function addCounts(target, [commits, added, removed]) {
+  target.commits += commits;
+  target.added += added;
+  target.removed += removed;
+}
+
+function readCounts(counts) {
+  const values = emptyCounts();
+  addCounts(values, counts);
+  return values;
+}
+
+function demoData() {
+  let seed = 120624;
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const repositories = [
+    ["sandbox/orchard", true, {TypeScript: 418000, CSS: 76000}],
+    ["sandbox/field-notes", true, {Swift: 320000, Shell: 24000}],
+    ["sandbox/metrics-kit", false, {Python: 350000, Shell: 15000}],
+    ["sandbox/tiny-pipeline", true, {Python: 74000, Shell: 36000}],
+    ["sandbox/design-tokens", false, {TypeScript: 78000, CSS: 27000}],
+    ["sandbox/dotfiles", true, {Shell: 90000, Python: 7000}],
+    ["sandbox/reading-list", true, {TypeScript: 39000, HTML: 33000}],
+    ["sandbox/cli-experiments", false, {Swift: 39000, Shell: 10000}],
+  ].map(([name, privateRepo, languages]) => ({name, private: privateRepo, languages, days: {}, hours: {}, allDays: {}, allHours: {}}));
+  const recent = Number(dayKey(new Date()).slice(0, 4));
+  const periods = [recent - 1, recent].map(year => {
+    const end = year === recent ? dayKey(new Date()) : year + "-12-31";
+    const days = {};
+    for (const [index, day] of dateRange(year + "-01-01", end).entries()) {
+      const chance = weekday(asDate(day)) > 4 ? .33 : .69;
+      if (random() > chance && !(index >= 134 && index <= 145)) continue;
+      const count = 1 + Math.floor(random() ** 1.65 * (weekday(asDate(day)) < 3 ? 17 : 11));
+      days[day] = count;
+      const commitCount = Math.max(0, count - Math.floor(random() * 5));
+      for (let commit = 0; commit < commitCount; commit++) {
+        const repo = repositories[Math.floor(random() ** 2.4 * repositories.length)];
+        const hour = String(8 + Math.floor(random() * 13)).padStart(2, "0");
+        const values = [1, 1 + Math.floor(random() ** 2 * 155), Math.floor(random() ** 2 * 95)];
+        for (const [ledger, key] of [[repo.days, day], [repo.hours, day + "T" + hour],
+          [repo.allDays, day], [repo.allHours, day + "T" + hour]]) {
+          const totals = (ledger[key] ??= [0, 0, 0]);
+          values.forEach((value, index) => { totals[index] += value; });
+        }
+      }
+      if (random() < .2) {
+        const repo = repositories[1 + Math.floor(random() * 5)];
+        for (const [ledger, key] of [[repo.allDays, day], [repo.allHours, day + "T19"]]) {
+          const totals = (ledger[key] ??= [0, 0, 0]);
+          totals[0]++;
+          totals[1] += 18;
+          totals[2] += 7;
+        }
+      }
+    }
+    return {year, end, days, restricted: 0, discoveryLimited: false};
+  });
+  return {version: 1, login: "sandbox", demo: true, hourly: true, allBranches: true, periods, repositories, warnings: [], checked: repositories.length};
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
+function isDay(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(+asDate(value)) && dayKey(asDate(value)) === value;
+}
+
+function validSnapshot(data) {
+  if (!isRecord(data) || data.version !== 1 || typeof data.login !== "string" ||
+      !Array.isArray(data.periods) || !data.periods.length || !Array.isArray(data.repositories) ||
+      !Array.isArray(data.warnings) || !data.warnings.every(warning => typeof warning === "string") ||
+      !isCount(data.checked)) return false;
+  const years = new Set();
+  for (const period of data.periods) {
+    if (!isRecord(period) || !Number.isInteger(period.year) || period.year < 2008 ||
+        years.has(period.year) || !isDay(period.end) || +period.end.slice(0, 4) !== period.year ||
+        !isCount(period.restricted) || !isRecord(period.days) ||
+        !Object.entries(period.days).every(([day, count]) =>
+          isDay(day) && +day.slice(0, 4) === period.year && day <= period.end && isCount(count))) return false;
+    years.add(period.year);
+  }
+  const validLedger = (ledger, hourly = false) => isRecord(ledger) &&
+    Object.entries(ledger).every(([key, counts]) =>
+      (hourly ? isDay(key.slice(0, 10)) && /^T(?:[01]\d|2[0-3])$/.test(key.slice(10)) : isDay(key)) &&
+      Array.isArray(counts) && counts.length === 3 && counts.every(isCount));
+  return data.repositories.every(repo =>
+    isRecord(repo) && typeof repo.name === "string" && typeof repo.private === "boolean" &&
+    isRecord(repo.languages) && Object.values(repo.languages).every(isCount) &&
+    validLedger(repo.days) &&
+    (repo.hours == null || validLedger(repo.hours, true)) &&
+    (repo.allDays == null || validLedger(repo.allDays)) &&
+    (repo.allHours == null || validLedger(repo.allHours, true)));
+}
+
+function summarize() {
+  const period = state.data.periods.find(item => item.year === state.year);
+  const start = period.year + "-01-01";
+  const dates = dateRange(start, period.end);
+  const activity = dates.map(day => ({day, count: period.days[day] || 0}));
+  let longest = 0;
+  let run = 0;
+  let active = 0;
+  let contributions = 0;
+  for (const {day, count} of activity) {
+    if (count) active++;
+    contributions += count;
+    run = count ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  let index = activity.length - 1;
+  if (!activity[index].count) index--;
+  let current = 0;
+  while (index >= 0 && activity[index--].count) current++;
+  const dailyCommits = new Map();
+  const projectsByDay = new Map();
+  const languages = new Map();
+  const totals = emptyCounts();
+  const repositories = [];
+  const hours = [];
+  const candidateRepos = [];
+  let privateReposInScope = 0;
+  for (const repo of state.data.repositories) {
+    const ledger = state.branch === "all" ? repo.allDays || repo.days : repo.days;
+    const days = Object.entries(ledger).filter(([day, counts]) =>
+      day >= start && day <= period.end && counts[0] > 0);
+    if (!days.length) continue;
+    candidateRepos.push(repo.name);
+    if (repo.private) privateReposInScope++;
+    if (state.repo && state.repo !== repo.name) continue;
+
+    const tally = emptyCounts();
+    for (const [day, counts] of days) {
+      const daily = dailyCommits.get(day) || emptyCounts();
+      addCounts(daily, counts);
+      addCounts(tally, counts);
+      addCounts(totals, counts);
+      dailyCommits.set(day, daily);
+      if (!projectsByDay.has(day)) projectsByDay.set(day, new Map());
+      projectsByDay.get(day).set(repo.name, readCounts(counts));
+    }
+    const hourly = state.branch === "all" ? repo.allHours || repo.hours : repo.hours;
+    for (const [stamp, counts] of Object.entries(hourly || {})) {
+      const day = stamp.slice(0, 10);
+      if (day >= start && day <= period.end) hours.push([stamp, counts]);
+    }
+    repositories.push({name: repo.name, private: repo.private, ...tally, lines: tally.added + tally.removed});
+    for (const [name, bytes] of Object.entries(repo.languages)) {
+      if (bytes) languages.set(name, (languages.get(name) || 0) + bytes);
+    }
+  }
+  return {period, start, activity, active, contributions, longest, current, projectsByDay, hours,
+    dailyCommits, languages, totals, repositories, candidateRepos, privateReposInScope};
+}
+
+function metric(title, value, detail) {
+  const card = element("article", "", "card metric");
+  const caption = element("small");
+  caption.append(detail);
+  card.append(element("h2", title), element("strong", value), caption);
+  return card;
+}
+
+function signed(value, sign, className) {
+  return element("span", sign + format(value), className);
+}
+
+function showMetrics() {
+  const {active, contributions, longest, current, totals, activity} = view;
+  const change = document.createDocumentFragment();
+  change.append(signed(totals.added, "+", "plus"), " / ", signed(totals.removed, "−", "minus"));
+  $("metrics").replaceChildren(
+    metric("Contributions", format(contributions), "From your GitHub calendar"),
+    metric("Active days", format(active), "of " + activity.length + " days in view"),
+    metric("Longest streak", longest + (longest === 1 ? " day" : " days"), current + (current === 1 ? " day" : " days") + " in your current streak"),
+    metric("Lines changed", format(totals.added + totals.removed), change),
+    metric("Commits", format(totals.commits), format(view.dailyCommits.size) + " commit days"),
+    metric("Repositories", format(view.repositories.length),
+      format(view.repositories.filter(repo => repo.private).length) + " private")
+  );
+}
+
+function selectDay(day, focus = false) {
+  const next = dayButtons.get(day);
+  if (!next || next.disabled) return;
+  const previous = dayButtons.get(state.day);
+  if (previous) {
+    previous.tabIndex = -1;
+    previous.setAttribute("aria-pressed", "false");
+  }
+  state.day = day;
+  next.tabIndex = 0;
+  next.setAttribute("aria-pressed", "true");
+  if (focus) next.focus({preventScroll: true});
+  if (focus) {
+    const scroll = $("calendar").parentElement;
+    const cell = next.getBoundingClientRect();
+    const area = scroll.getBoundingClientRect();
+    if (cell.left < area.left || cell.right > area.right) next.scrollIntoView({block: "nearest", inline: "center"});
+  }
+  const {commits, added, removed} = view.dailyCommits.get(day) || emptyCounts();
+  const details = $("day-details");
+  details.replaceChildren(
+    element("strong", dayName.format(asDate(day))),
+    element("span", contributionText(view.period.days[day] || 0)),
+    element("span", format(commits) + (commits === 1 ? " commit" : " commits")),
+    signed(added, "+", "plus"), signed(removed, "−", "minus")
+  );
+  const projects = view.projectsByDay.get(day);
+  if (!projects?.size) return;
+  const list = element("div", "", "calendar-projects");
+  list.append(...[...projects].sort((a, b) => b[1].commits - a[1].commits)
+    .map(([name, counts]) => keyButton(name, metricValue(counts.commits, "commits") + " · " + metricValue(valueOf(counts, "lines"), "lines"))));
+  details.append(list);
+}
+
+function showCalendar() {
+  const measure = $("calendar-mode").value;
+  const peak = Math.max(1, ...view.activity.map(({day}) => dailyValue(day, measure)));
+  const selection = state.day;
+  const offset = weekday(asDate(view.start));
+  const dates = dateRange(view.start, state.year + "-12-31");
+  const weeks = Math.ceil((dates.length + offset) / 7);
+  const calendar = $("calendar");
+  calendar.style.setProperty("--weeks", weeks);
+  const months = element("div", "", "months");
+  const squares = element("div", "", "squares");
+  dayButtons = new Map();
+
+  for (const index of [0, 2, 4, 6]) {
+    const label = element("span", fullWeekdays[index].slice(0, 3), "dow");
+    label.style.gridRow = index + 1;
+    squares.append(label);
+  }
+
+  for (const [index, key] of dates.entries()) {
+    const date = asDate(key);
+    const column = Math.floor((index + offset) / 7) + 2;
+    if (date.getUTCDate() === 1) {
+      const label = element("span", monthName.format(date));
+      label.style.gridColumn = column;
+      months.append(label);
+    }
+    const count = dailyValue(key, measure);
+    const level = intensity(count, peak);
+    const day = element("button", "", key <= view.period.end ? "day l" + level : "day future");
+    day.type = "button";
+    day.style.gridColumn = column;
+    day.style.gridRow = weekday(date) + 1;
+    day.tabIndex = -1;
+    day.disabled = key > view.period.end;
+    day.title = dayName.format(date) + " · " + (day.disabled ? "Outside this snapshot" : metricValue(count, measure));
+    if (measure === "repos" && count && !day.disabled) {
+      day.className = "day day-stack";
+      for (const [name, counts] of view.projectsByDay.get(key)) {
+        const swatch = element("i");
+        swatch.style.flexGrow = Math.sqrt(counts.commits);
+        swatch.style.backgroundColor = colorFor(name);
+        day.append(swatch);
+      }
+    }
+    day.setAttribute("aria-label", day.title);
+    if (!day.disabled) {
+      day.setAttribute("aria-pressed", "false");
+      day.addEventListener("click", () => selectDay(key));
+      day.addEventListener("keydown", event => {
+        const moves = {ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7};
+        if (!(event.key in moves)) return;
+        event.preventDefault();
+        if (dates[index + moves[event.key]]) selectDay(dates[index + moves[event.key]], true);
+      });
+    }
+    squares.append(day);
+    dayButtons.set(key, day);
+  }
+  calendar.replaceChildren(months, squares);
+  const subtitle = measure === "repos" ? "Colored by repository · segment width reflects commit activity"
+    : metricValue(view.activity.reduce((total, {day}) => total + dailyValue(day, measure), 0), measure);
+  $("calendar-summary").textContent = subtitle + " · through " + dayName.format(asDate(view.period.end));
+  $("legend").hidden = measure === "repos";
+  const legend = $("calendar-key");
+  legend.hidden = measure !== "repos" || !view.repositories.length;
+  legend.replaceChildren(...(legend.hidden ? [] :
+    [...view.repositories].sort((a, b) => b.commits - a.commits).map(repo => keyButton(repo.name, ""))));
+  selectDay(selection || rankDays(measure)[0]?.day || view.period.end);
+}
+
+function showRepositories() {
+  const ranked = [...view.repositories].sort((a, b) => b[state.sort] - a[state.sort] || a.name.localeCompare(b.name));
+  const visible = state.expanded ? ranked : ranked.slice(0, 8);
+  const privateCount = ranked.filter(repo => repo.private).length;
+  $("repo-summary").textContent = ranked.length + " active · " + privateCount + " private";
+  $("repos-table").hidden = !ranked.length;
+  $("repos-empty").hidden = Boolean(ranked.length);
+  const rows = visible.map(repo => {
+    const row = element("tr");
+    const name = element("td", repo.name);
+    name.prepend(swatchFor(repo.name), " ");
+    if (repo.private) name.append(element("span", "Private", "private"));
+    row.append(name, element("td", format(repo.commits)), element("td", "+" + format(repo.added), "plus"),
+      element("td", "−" + format(repo.removed), "minus"));
+    return row;
+  });
+  $("repos").replaceChildren(...rows);
+  $("show-all").hidden = ranked.length <= 8;
+  $("show-all").textContent = state.expanded ? "Show top 8" : "Show all " + ranked.length;
+}
+
+function barRow(name, percent, display, color) {
+  const row = element("li", "", "bar-row");
+  const track = element("span", "", "track");
+  track.setAttribute("aria-hidden", "true");
+  const bar = element("i");
+  bar.style.width = percent + "%";
+  if (color) bar.style.backgroundColor = color;
+  track.append(bar);
+  row.append(element("span", name), track, element("span", display));
+  return row;
+}
+
+function showBusiest() {
+  const target = $("busiest");
+  const key = $("busiest-metric").value;
+  $("busiest-summary").textContent = key === "contributions" ? "GitHub calendar · account-wide" : scopeText();
+  if (state.mode === "weekdays") {
+    const weekdays = Array(7).fill(0);
+    for (const {day} of view.activity) weekdays[weekday(asDate(day))] += dailyValue(day, key);
+    const highest = Math.max(1, ...weekdays);
+    const ranked = fullWeekdays.map((name, day) => ({name, count: weekdays[day]}))
+      .sort((a, b) => b.count - a.count);
+    const list = element("ul", "", "bars");
+    list.append(...ranked.map(({name, count}) => barRow(name, 100 * count / highest, format(count))));
+    target.replaceChildren(list);
+  } else {
+    const buttons = rankDays(key).slice(0, 5).map(({day, count}) => {
+      const button = element("button", "", "peak");
+      button.type = "button";
+      button.append(element("span", dayName.format(asDate(day))), element("strong", metricValue(count, key)));
+      button.addEventListener("click", () => {
+        selectDay(day, true);
+        $("day-details").scrollIntoView({block: "nearest"});
+      });
+      return button;
+    });
+    target.replaceChildren(...(buttons.length ? buttons : [element("p", "No activity for this metric.", "empty")]));
+  }
+}
+
+function showLanguages() {
+  const entries = [...view.languages.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const total = entries.reduce((sum, item) => sum + item[1], 0);
+  const top = entries.slice(0, 6);
+  if (entries.length > top.length) top.push(["Other languages", entries.slice(6).reduce((sum, item) => sum + item[1], 0)]);
+  $("languages").replaceChildren(...top.map(([name, bytes]) => {
+    const percent = bytes / total * 100;
+    return barRow(name, percent, percent < 0.1 ? "<0.1%" : percent.toFixed(1) + "%", palettes[name]);
+  }));
+  $("languages-empty").hidden = Boolean(entries.length);
+}
+
+function metricValue(count, key) {
+  if (key === "contributions") return contributionText(count);
+  const noun = {commits: "commit", repos: "repository", lines: "line changed",
+    added: "line added", removed: "line removed", active: "active day"}[key];
+  if (key === "repos") return format(count) + (count === 1 ? " repository" : " repositories");
+  if (["lines", "added", "removed"].includes(key)) {
+    return format(count) + " line" + (count === 1 ? " " : "s ") + noun.split(" ")[1];
+  }
+  return format(count) + " " + noun + (count === 1 ? "" : "s");
+}
+
+function dailyValue(day, key) {
+  if (key === "contributions") return view.period.days[day] || 0;
+  if (key === "repos") return view.projectsByDay.get(day)?.size || 0;
+  return valueOf(view.dailyCommits.get(day) || emptyCounts(), key);
+}
+
+function rankDays(key) {
+  return view.activity.map(({day}) => ({day, count: dailyValue(day, key)}))
+    .filter(({count}) => count)
+    .sort((a, b) => b.count - a.count || a.day.localeCompare(b.day));
+}
+
+function intensity(count, peak) {
+  return count ? Math.max(1, Math.ceil(4 * Math.sqrt(count / peak))) : 0;
+}
+
+function scopeText() {
+  return (state.repo || "All repositories") +
+    (state.branch === "all" ? " · all synced branches" : " · default branch");
+}
+
+function showFilters() {
+  const selector = $("repo-filter");
+  const names = view.candidateRepos.slice().sort((a, b) => a.localeCompare(b));
+  selector.replaceChildren(new Option("All repositories", ""), ...names.map(name => new Option(name, name)));
+  selector.value = state.repo;
+  const branch = $("branch-filter");
+  branch.options[1].disabled = !state.data.allBranches;
+  branch.value = state.branch;
+  $("branch-note").textContent = state.data.allBranches ? "" : "Sync with --all-branches to enable both scopes.";
+}
+
+function filterRepository(name) {
+  state.repo = state.repo === name ? "" : name;
+  render();
+  $("repo-filter").focus({preventScroll:true});
+}
+
+function swatchFor(name) {
+  const swatch = element("span", "", "swatch");
+  swatch.style.setProperty("--swatch", colorFor(name));
+  swatch.setAttribute("aria-hidden", "true");
+  return swatch;
+}
+
+function keyButton(name, value) {
+  const button = element("button", "", "key-item");
+  button.type = "button";
+  button.title = (state.repo === name ? "Clear repository filter" : "Filter by " + name);
+  button.append(swatchFor(name), element("span", name), element("strong", value));
+  button.addEventListener("click", () => filterRepository(name));
+  return button;
+}
+
+function monthKey(year, index) {
+  return year + "-" + String(index + 1).padStart(2, "0");
+}
+
+function prepareMonths() {
+  const end = state.data.periods.find(period => period.year === state.year).end;
+  const selector = $("daily-month");
+  const options = Array.from({length: +end.slice(5, 7)}, (_, index) => {
+    const key = monthKey(state.year, index);
+    return new Option(monthName.format(asDate(key + "-01")), key);
+  });
+  selector.replaceChildren(new Option("Last 30 days", "recent"), ...options);
+  selector.value = "recent";
+}
+
+function series(day, key) {
+  const values = view.projectsByDay.get(day) || new Map();
+  return [...values].map(([name, counts]) => [name, valueOf(counts, key)])
+    .filter(([, count]) => count > 0);
+}
+
+function increment(map, name, count) {
+  map.set(name, (map.get(name) || 0) + count);
+}
+
+function chart(name, buckets, key, initial = null) {
+  const target = $(name + "-chart");
+  const details = $(name + "-result");
+  const legend = $(name + "-key");
+  const chart = element("div", "", "chart");
+  chart.style.setProperty("--columns", buckets.length);
+  const maximum = Math.max(1, ...buckets.map(bucket => bucket.total));
+  const totals = new Map();
+  let selected = null;
+  const buttons = [];
+  function select(index) {
+    selected?.setAttribute("aria-pressed", "false");
+    selected = buttons[index];
+    selected.setAttribute("aria-pressed", "true");
+    const bucket = buckets[index];
+    const top = [...bucket.parts].sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([repo, value]) => repo + " " + format(value));
+    details.textContent = bucket.label + " · " + metricValue(bucket.total, key) +
+      (top.length ? " · " + top.join("  /  ") : "");
+  }
+
+  for (const [index, bucket] of buckets.entries()) {
+    const button = element("button", "", "chart-column");
+    button.type = "button";
+    button.title = bucket.label + " · " + metricValue(bucket.total, key);
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", "false");
+    const area = element("span", "", "chart-area");
+    const stack = element("span", "", "chart-stack");
+    if (bucket.total) {
+      stack.style.height = (100 * bucket.total / maximum) + "%";
+      for (const [repo, value] of bucket.parts) {
+        const segment = element("span");
+        segment.style.flexGrow = value;
+        segment.style.backgroundColor = colorFor(repo);
+        stack.append(segment);
+        increment(totals, repo, value);
+      }
+      if (!bucket.parts.length) stack.style.backgroundColor = "#6b60a4";
+    }
+    area.append(stack);
+    button.append(area, element("span", bucket.tick));
+    button.addEventListener("click", () => select(index));
+    buttons.push(button);
+    chart.append(button);
+  }
+  const axis = element("div", "", "chart-axis");
+  const compact = new Intl.NumberFormat("en-US", {notation:"compact", maximumFractionDigits:1});
+  for (const fraction of [1, .75, .5, .25, 0]) {
+    const value = maximum * fraction;
+    axis.append(element("span", fraction === 0 || (value >= 1 && (maximum >= 4 || fraction === 1))
+      ? compact.format(value) : ""));
+  }
+  const frame = element("div", "", "chart-frame");
+  frame.append(axis, chart);
+  target.replaceChildren(frame);
+  const ranked = [...totals].sort((a, b) => b[1] - a[1]);
+  legend.replaceChildren(...ranked.map(([repo, value]) => keyButton(repo, format(value))));
+  legend.hidden = !ranked.length;
+  target.parentElement.parentElement.classList.toggle("no-key", !ranked.length);
+  if (!buttons.length) {
+    details.textContent = "No activity for this period.";
+    return;
+  }
+  const maxBucket = buckets.findIndex(bucket => bucket.total === maximum);
+  select(initial ?? Math.max(0, maxBucket));
+}
+
+function showDaily() {
+  const key = $("daily-metric").value;
+  const month = $("daily-month").value;
+  const dates = month === "recent" ? view.activity.slice(-30) :
+    view.activity.filter(({day}) => day.startsWith(month));
+  const buckets = dates.map(({day}, index) => ({
+    label: dayName.format(asDate(day)),
+    tick: index % 5 === 0 ? day.slice(8).replace(/^0/, "") : "",
+    total: dailyValue(day, key),
+    parts: series(day, key),
+  }));
+  const dateLabels = dates.length ? " · " + dayName.format(asDate(dates[0].day)) +
+    " – " + dayName.format(asDate(dates.at(-1).day)) : "";
+  $("daily-range").textContent = scopeText() + dateLabels;
+  chart("daily", buckets, key);
+}
+
+function monthBuckets() {
+  const months = new Map(Array.from({length: +view.period.end.slice(5, 7)}, (_, index) => {
+    const key = monthKey(state.year, index);
+    return [key, {label: monthName.format(asDate(key + "-01")), values: new Map(),
+      contributions: 0, active: 0, ...emptyCounts()}];
+  }));
+  for (const {day, count} of view.activity) {
+    const month = months.get(day.slice(0, 7));
+    month.contributions += count;
+    if (count) month.active++;
+    const projects = view.projectsByDay.get(day);
+    for (const [repo, counts] of projects || []) {
+      const subtotals = month.values.get(repo) || emptyCounts();
+      const tuple = [counts.commits, counts.added, counts.removed];
+      addCounts(subtotals, tuple);
+      addCounts(month, tuple);
+      month.values.set(repo, subtotals);
+    }
+  }
+  return [...months.values()];
+}
+
+function monthlySeries(key) {
+  return monthBuckets().map(month => ({
+    label: month.label,
+    tick: month.label,
+    total: valueOf(month, key),
+    parts: ["contributions", "active"].includes(key) ? [] :
+      [...month.values].map(([repo, counts]) => [repo, valueOf(counts, key)]).filter(([, value]) => value),
+  }));
+}
+
+function showMonthly() {
+  const key = $("monthly-metric").value;
+  $("monthly-summary").textContent = ["contributions", "active"].includes(key)
+    ? "GitHub calendar · account-wide" : scopeText();
+  chart("monthly", monthlySeries(key), key);
+  const rows = monthBuckets().map(month => {
+    const row = element("tr");
+    const heading = element("th", month.label);
+    heading.scope = "row";
+    row.append(heading, ...["contributions", "active", "commits", "added", "removed"]
+      .map(field => element("td", format(month[field]))));
+    return row;
+  });
+  $("month-rows").replaceChildren(...rows);
+}
+
+function showTime() {
+  const target = $("time-chart");
+  const detail = $("time-result");
+  target.replaceChildren();
+  detail.textContent = "";
+  const zone = $("time-zone").value === "local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
+  const key = $("time-metric").value;
+  $("time-summary").textContent = metricNames[key] + " by weekday and hour · " + zone;
+  if (!state.data.hourly) {
+    detail.textContent = "This snapshot predates hourly stats. Run the updated sync to unlock this chart.";
+    return;
+  }
+  const byTime = Array(168).fill(0);
+  for (const [stamp, counts] of view.hours) {
+    const time = new Date(stamp + ":00:00Z");
+    const local = $("time-zone").value === "local";
+    const day = ((local ? time.getDay() : time.getUTCDay()) + 6) % 7;
+    const hour = local ? time.getHours() : time.getUTCHours();
+    byTime[day * 24 + hour] += valueOf(readCounts(counts), key);
+  }
+  const peak = Math.max(...byTime);
+  const grid = element("div", "", "hour-table");
+  grid.append(element("span"));
+  for (let hour = 0; hour < 24; hour++) {
+    grid.append(element("span", hour % 3 ? "" : String(hour).padStart(2, "0"), "muted"));
+  }
+  let selected;
+  for (const [index, count] of byTime.entries()) {
+    const day = fullWeekdays[Math.floor(index / 24)];
+    const hour = index % 24;
+    if (!hour) grid.append(element("span", day.slice(0, 3), "muted"));
+    const cell = element("button", "", "day l" + intensity(count, peak));
+    cell.type = "button";
+    cell.title = day + " " + String(hour).padStart(2, "0") + ":00 · " + metricValue(count, key);
+    cell.setAttribute("aria-label", cell.title);
+    cell.setAttribute("aria-pressed", "false");
+    cell.disabled = !count;
+    function select() {
+      selected?.setAttribute("aria-pressed", "false");
+      selected = cell;
+      cell.setAttribute("aria-pressed", "true");
+      detail.textContent = cell.title;
+    }
+    if (!selected && count && count === peak) select();
+    cell.addEventListener("click", select);
+    grid.append(cell);
+  }
+  if (!peak) detail.textContent = "No activity for this metric.";
+  target.append(grid);
+}
+
+function exportPng() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1440;
+  canvas.height = 1110;
+  const ctx = canvas.getContext("2d");
+  const square = document.body.classList.contains("workbench");
+  const theme = square
+    ? {bg:"#eeedf6", ink:"#222546", muted:"#555c77", hero:"#2b2e54", paper:"#fbfaff",
+       heat:["#eaebf3","#ddd7f5","#b5abe7","#8c7fce","#544789"]}
+    : {bg:"#f4f6ed", ink:"#1d2320", muted:"#59665d", hero:"#183f31", paper:"#fff",
+       heat:["#edf0e9","#cee7d2","#9bcca7","#62a77d","#276347"]};
+  function rect(x, y, width, height, color, radius = 0) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, square ? 0 : radius);
+    ctx.fill();
+  }
+  function text(value, x, y, size, color, weight = 600) {
+    ctx.font = weight + " " + size + "px system-ui";
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+  rect(0, 0, 1440, 1110, theme.bg);
+  rect(45, 45, 1350, 218, theme.hero, 25);
+  text("COMMIT SEASON  /  " + (state.data.demo ? "DEMO" : "YEAR SUMMARY"), 85, 105, 23, "#e1eee0", 700);
+  text("Your " + state.year + " in code", 81, 194, 80, "#fff", 770);
+  text((state.branch === "all" ? "All synced branches" : "Default branch") +
+    (state.repo ? " · One repository selected" : ""), 87, 237, 22, "#e1eee0", 540);
+  const cards = [["Contributions", view.contributions], ["Active days", view.active],
+    ["Longest streak", view.longest], ["Commits", view.totals.commits],
+    ["Lines changed", valueOf(view.totals, "lines")], ["Repositories", view.repositories.length]];
+  cards.forEach(([label, count], index) => {
+    const x = 45 + index * 226;
+    rect(x, 281, 220, 115, theme.paper, 14);
+    text(label, x + 17, 319, 20, theme.muted);
+    text(format(count), x + 16, 368, 35, theme.ink, 760);
+  });
+  const calendarKey = $("calendar-mode").value;
+  const calendarPeak = Math.max(1, ...view.activity.map(({day}) => dailyValue(day, calendarKey)));
+  rect(45, 414, 1350, 291, theme.paper, 16);
+  text(metricNames[calendarKey] + " calendar", 70, 459, 29, theme.ink, 720);
+  const offset = weekday(asDate(view.start));
+  const dates = dateRange(view.start, state.year + "-12-31");
+  dates.forEach((day, index) => {
+    const date = asDate(day);
+    const x = 83 + Math.floor((index + offset) / 7) * 24;
+    const y = 510 + weekday(date) * 24;
+    if (day.endsWith("-01")) text(monthName.format(date), x, 497, 17, theme.muted);
+    const count = dailyValue(day, calendarKey);
+    if (calendarKey === "repos" && count) {
+      const names = [...view.projectsByDay.get(day).keys()];
+      names.forEach((name, i) => rect(x + i * 19 / names.length, y, 19 / names.length, 19, colorFor(name)));
+    } else {
+      rect(x, y, 19, 19, theme.heat[intensity(count, calendarPeak)], 3);
+    }
+  });
+  const monthlyKey = $("monthly-metric").value;
+  const buckets = monthlySeries(monthlyKey);
+  const peak = Math.max(1, ...buckets.map(bucket => bucket.total));
+  rect(45, 723, 1350, 337, theme.paper, 16);
+  text(metricNames[monthlyKey] + " by month", 70, 770, 29, theme.ink, 720);
+  const columns = 1300 / 12;
+  for (const [index, bucket] of buckets.entries()) {
+    const x = 73 + index * columns;
+    let y = 1002;
+    const segments = bucket.parts.length ? bucket.parts : [["", bucket.total]];
+    for (const [name, count] of segments) {
+      const height = 172 * count / peak;
+      rect(x, y - height, 62, height, name ? colorFor(name) : theme.heat[4]);
+      y -= height;
+    }
+    text(bucket.tick, x + 11, 1031, 17, theme.muted);
+  }
+  canvas.toBlob(blob => {
+    if (blob) downloadBlob(blob, "commit-season-" + state.year + ".png");
+  }, "image/png");
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadScript() {
+  const binary = atob($("bundled-sync-script").textContent);
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  downloadBlob(new Blob([bytes], {type: "text/x-python;charset=utf-8"}), "sync-github.py");
+}
+
+function showTheme(theme) {
+  const workbench = theme === "workbench";
+  document.body.classList.toggle("workbench", workbench);
+  for (const button of $("theme-toggle").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.theme === (workbench ? "workbench" : "classic")));
+  }
+}
+
+function showWarnings() {
+  const box = $("warning");
+  const messages = [];
+  if (view.period.restricted) {
+    const restricted = element("details");
+    const count = view.privateReposInScope;
+    const coverage = count === 1 ? "The snapshot contains commits from 1 private repository" :
+      "The snapshot contains commits from " + format(count) + " private repositories";
+    restricted.append(element("summary", format(view.period.restricted) + " contributions reported anonymously by GitHub"),
+      element("p", "GitHub supplied a contribution count without the corresponding activity details. This can happen with personal private repositories. Contributions can include issues, pull requests and reviews as well as commits."),
+      element("p", coverage + " for the selected year and branch scope, before filtering by repository."));
+    messages.push(restricted);
+  }
+  if (view.period.discoveryLimited) messages.push(element("p", "GitHub capped discovery of contribution repositories for this year. Repositories visible to the CLI were also checked."));
+  box.replaceChildren(...messages);
+  if (state.data.warnings.length) {
+    const details = element("details");
+    const list = element("ul");
+    list.append(...state.data.warnings.map(warning => element("li", warning)));
+    details.append(element("summary", format(state.data.warnings.length) + (state.data.warnings.length === 1 ? " sync warning" : " sync warnings")), list);
+    box.append(details);
+  }
+  box.classList.toggle("info", !view.period.discoveryLimited && !state.data.warnings.length);
+  box.hidden = !box.childNodes.length;
+}
+
+function render() {
+  view = summarize();
+  if (state.repo && !view.candidateRepos.includes(state.repo)) {
+    state.repo = "";
+    view = summarize();
+  }
+  showFilters();
+  $("source").textContent = state.data.demo ? "Demo data" : "Local snapshot · @" + state.data.login;
+  $("subtitle").textContent = state.data.demo
+    ? "Explore activity, streaks and the projects behind them."
+    : format(state.data.checked) + " repositories checked during sync";
+  showWarnings();
+  showMetrics();
+  showCalendar();
+  showDaily();
+  showMonthly();
+  showTime();
+  showRepositories();
+  showBusiest();
+  showLanguages();
+}
+
+function load(data) {
+  state.data = data;
+  state.expanded = false;
+  state.repo = "";
+  state.branch = "default";
+  state.day = null;
+  colorsByRepo.clear();
+  [...new Set(data.repositories.map(repo => repo.name))].sort().forEach((name, index) => {
+    colorsByRepo.set(name, projectColors[index] || "hsl(" + Math.round(index * 137.508 % 360) + " " +
+      (50 + index % 19) + "% " + (39 + index % 3 * 7) + "%)");
+  });
+  const years = data.periods.map(period => period.year).sort((a, b) => b - a);
+  const picker = $("year");
+  picker.replaceChildren(...years.map(year => new Option(year, year)));
+  state.year = years[0];
+  prepareMonths();
+  render();
+}
+
+function wireToggle(container, attribute, update) {
+  const buttons = [...$(container).querySelectorAll("button")];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+      update(button.dataset[attribute]);
+    });
+  }
+}
+
+$("year").addEventListener("change", event => {
+  state.year = Number(event.target.value);
+  state.expanded = false;
+  state.day = null;
+  prepareMonths();
+  render();
+});
+$("repo-filter").addEventListener("change", event => filterRepository(event.target.value));
+$("branch-filter").addEventListener("change", event => { state.branch = event.target.value; render(); });
+$("calendar-mode").addEventListener("change", showCalendar);
+for (const id of ["daily-metric", "daily-month"]) $(id).addEventListener("change", showDaily);
+$("monthly-metric").addEventListener("change", showMonthly);
+for (const id of ["time-metric", "time-zone"]) $(id).addEventListener("change", showTime);
+$("busiest-metric").addEventListener("change", showBusiest);
+$("export").addEventListener("click", exportPng);
+$("download-script").addEventListener("click", downloadScript);
+wireToggle("theme-toggle", "theme", theme => {
+  showTheme(theme);
+  location.hash = theme;
+});
+window.addEventListener("hashchange", () => showTheme(location.hash.slice(1)));
+showTheme(location.hash.slice(1));
+wireToggle("repo-sort", "sort", value => { state.sort = value; showRepositories(); });
+wireToggle("day-mode", "mode", value => { state.mode = value; showBusiest(); });
+$("show-all").addEventListener("click", () => { state.expanded = !state.expanded; showRepositories(); });
+$("setup").addEventListener("click", () => $("guide").showModal());
+$("close-guide").addEventListener("click", () => $("guide").close());
+$("demo").addEventListener("click", () => {
+  load(demoData());
+  $("import-error").hidden = true;
+  $("guide").close();
+});
+$("import").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  const alert = $("import-error");
+  try {
+    const data = JSON.parse(await file.text());
+    if (!validSnapshot(data)) throw new Error("Invalid snapshot");
+    data.demo = false;
+    load(data);
+    alert.hidden = true;
+  } catch {
+    alert.textContent = "Couldn’t open this snapshot. Choose the JSON file created by sync-github.py.";
+    alert.hidden = false;
+  }
+});
+const legend = $("legend");
+legend.append("Less ", ...Array.from({length: 5}, (_, level) => element("i", "", "l" + level)), " More");
+load(demoData());
+</script>
+</body>
+</html>

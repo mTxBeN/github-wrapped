@@ -1,0 +1,7 @@
+# Local snapshots can contain private repository names and activity.
+/commit-season.json
+/commit-season-*.json
+/.commit-season-*
+
+__pycache__/
+.DS_Store
