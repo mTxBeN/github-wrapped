@@ -4,7 +4,7 @@ A personal dashboard for exploring a year of GitHub activity. See your contribut
 
 ## Try the demo
 
-Download [commit-season.html](commit-season.html) and open it in your browser. Use **Classic / Workbench** to switch layouts. The activity calendar can show contributions, commits, lines changed, or a color for each repository.
+Open [Commit Season on GitHub Pages](https://mtxben.github.io/github-wrapped/) or download [index.html](index.html) and open it in your browser. Use **Classic / Workbench** to switch layouts. The activity calendar can show contributions, commits, lines changed, or a color for each repository.
 
 The HTML file works on its own and includes the Python script under **Sync guide → Download sync script**.
 
