@@ -2,6 +2,8 @@
 
 A personal dashboard for exploring a year of GitHub activity. See your contributions, streaks, commits, lines added and removed, most active repositories, and top languages.
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 ## Try the demo
 
 Open [Commit Season on GitHub Pages](https://mtxben.github.io/github-wrapped/) or download [index.html](index.html) and open it in your browser. Use **Classic / Workbench** to switch layouts. The activity calendar can show contributions, commits, lines changed, or a color for each repository.
